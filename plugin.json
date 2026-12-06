@@ -1,0 +1,18 @@
+{
+  "name": "roshi-disk-space-mcp",
+  "displayName": "Roshi's Disk Space MCP",
+  "version": "0.1.0",
+  "description": "100% offline, ultra-lite Gravity-Well disk utilization analyzer, Treemap & Sunburst explorer, Bloat Hunter, duplicate detector, and safe Recycle Bin cleanup dashboard.",
+  "author": {
+    "name": "RIAEvangelist (Roshi)",
+    "url": "https://github.com/RIAEvangelist"
+  },
+  "homepage": "https://riaevangelist.github.io/roshi-disk-space-mcp/",
+  "repository": "https://github.com/RIAEvangelist/roshi-disk-space-mcp",
+  "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "Show my drive utilization and scan my user folder to find where disk space is building up",
+    "Open Roshi's Disk Space Gravity Well dashboard so I can explore heavy areas and clean them up",
+    "Find reclaimable bloat caches and dusty giant files without deleting anything yet"
+  ]
+}

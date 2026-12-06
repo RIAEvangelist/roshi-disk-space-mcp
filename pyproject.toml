@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=77.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "roshi-disk-space-mcp"
+version = "0.1.0"
+description = "Roshi's Disk Space MCP — 100% offline, ultra-lite Gravity-Well disk utilization analyzer, Treemap & Sunburst explorer, Bloat Hunter, duplicate detector, and safe Recycle Bin cleanup dashboard for Hermes, Antigravity, Codex, Claude Code, and open-source AI agents."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "RIAEvangelist (Roshi)" }]
+keywords = [
+    "disk-space",
+    "storage-analyzer",
+    "gravity-well",
+    "treemap",
+    "sunburst",
+    "disk-cleanup",
+    "offline",
+    "mcp",
+    "mcp-server",
+    "hermes",
+    "antigravity",
+    "codex",
+    "claude",
+]
+dependencies = ["mcp>=1.6.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0.0"]
+
+[project.urls]
+Homepage = "https://riaevangelist.github.io/roshi-disk-space-mcp/"
+Documentation = "https://riaevangelist.github.io/roshi-disk-space-mcp/"
+Repository = "https://github.com/RIAEvangelist/roshi-disk-space-mcp"
+Issues = "https://github.com/RIAEvangelist/roshi-disk-space-mcp/issues"
+
+[project.scripts]
+roshi-disk-space-mcp = "disk_space_mcp.server:main"
+roshi-disk-space-cli = "disk_space_mcp.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["disk_space_mcp*"]
+
+[tool.setuptools.package-data]
+disk_space_mcp = ["*.html", "*.css", "*.js"]

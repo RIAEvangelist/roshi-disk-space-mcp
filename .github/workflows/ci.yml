@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Python tests (${{ matrix.os }} / py${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install runtime & test dependencies
+        run: python -m pip install --upgrade pip "mcp>=1.6.0" "pytest>=8.0.0"
+      - name: Run unit tests
+        run: python -m pytest -q
+      - name: Validate manifests & site
+        shell: bash
+        run: |
+          python -c "import json; [json.load(open(p, encoding='utf-8')) for p in ['plugin.json','mcp_config.json','.mcp.json','server.json','glama.json','.claude-plugin/plugin.json','.claude-plugin/marketplace.json','.codex-plugin/plugin.json']]; print('All manifests valid')"
+          test -f site/index.html
+          test -f site/.nojekyll
+          test -f site/assets/logo.png
+          test -f site/assets/roshi-disk-space-mcp-header.png

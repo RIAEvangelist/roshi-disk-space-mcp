@@ -1,0 +1,15 @@
+{
+  "name": "roshi-disk-space-mcp",
+  "owner": {
+    "name": "RIAEvangelist (Roshi)",
+    "email": "flashevangelist@gmail.com"
+  },
+  "plugins": [
+    {
+      "name": "roshi-disk-space-mcp",
+      "source": "./",
+      "version": "0.1.0",
+      "description": "100% offline Gravity-Well disk analyzer, Treemap/Sunburst explorer & safe Recycle Bin cleanup MCP."
+    }
+  ]
+}

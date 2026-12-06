@@ -1,0 +1,8 @@
+# Roshi's Disk Space MCP Safety & Resource Rules
+
+- **Dry-run preview first before any deletion**: Always call `cleanup_paths` with `dry_run=True` first and confirm the exact paths, total reclaimable size, and cleanup mode (`recycle_bin` vs `permanent`) with the user before setting `dry_run=False, confirm=True`, unless the user explicitly authorized removing those exact paths in the current turn.
+- **Default to OS Recycle Bin / Trash**: Prefer `mode="recycle_bin"` so accidental deletions remain reversible. Never bypass protected OS system paths or top-level Roshi user vaults (`~/Roshi*`, `~/.roshi-*-mcp/`).
+- **Respect system resource guardrails during disk scans**: Default `scan_disk` to `resource_profile="balanced"` (or `gentle` on busy systems). Only use `max` when explicitly requested.
+- **Manage local AI model caches through Roshi's Model Manager**: When `find_bloat_hotspots` surfaces `~/RoshiModels/`, `~/.cache/huggingface/`, or `~/.ollama/`, direct cleanup/deduplication through `roshi-environment-mcp` (`manage_models` / `https://roshi.env.local/`) or `roshi-model-manager-mcp` (`https://roshi.models.local/`) rather than raw folder deletion.
+- **Keep private scan snapshots outside source repositories**: All SQLite scan snapshots (`scans.db`), hosting configs (`hosting.json`), and cleanup audit logs (`cleanup_audit.jsonl`) live in `~/.roshi-disk-space-mcp/`. Always use the canonical HTTPS URL `https://roshi.disk.local/` rather than raw `127.0.0.1` ports.
+- **Core Boot Trio & On-Demand Policy**: `roshi-disk-space-mcp` starts on-demand (`auto_start=False`) and self-registers with `roshi-server-manager-mcp` (`https://roshi.servers.local/`) when running.

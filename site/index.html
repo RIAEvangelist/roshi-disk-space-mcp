@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>Roshi's Disk Space MCP — Galactic Gravity-Well Disk Analyzer</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <style>
+    :root { color-scheme: dark; --bg:#050a14; --panel:rgba(12,22,39,.9); --border:rgba(56,189,248,.26); --border-gold:rgba(212,168,83,.48); --gold:#d4a853; --gold-soft:#f2cf83; --cyan:#38bdf8; --text:#eef4fb; --muted:#a6bbd4; }
+    * { box-sizing:border-box; }
+    body {
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;
+      background:
+        radial-gradient(ellipse 70% 38% at 50% -4%, rgba(212,168,83,.13), transparent 68%),
+        radial-gradient(circle at 14% 8%, rgba(56,189,248,.14), transparent 34rem),
+        radial-gradient(circle at 86% 24%, rgba(212,168,83,.09), transparent 32rem),
+        var(--bg);
+      color:var(--text);
+    }
+    nav {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:.9rem 1.5rem;
+      border-bottom:1px solid var(--border);
+      background:rgba(5,10,20,.92);
+      position:sticky; top:0; z-index:10;
+      backdrop-filter:blur(12px);
+    }
+    nav::after {
+      content:""; position:absolute; left:0; right:0; bottom:-1px; height:2px; pointer-events:none;
+      background:linear-gradient(90deg,transparent 0%,rgba(56,189,248,.42) 22%,rgba(242,207,131,.86) 50%,rgba(56,189,248,.42) 78%,transparent 100%);
+    }
+    .nav-brand { display:flex; align-items:center; gap:.65rem; }
+    .nav-brand img { width:30px; height:30px; object-fit:contain; }
+    nav a { color:var(--muted); text-decoration:none; font-weight:600; margin-left:1rem; font-size:.9rem; }
+    nav a:hover { color:var(--cyan); }
+    main { max-width:1040px; margin:0 auto; padding:2rem 1.25rem 4rem; }
+    .hero img {
+      width:100%; height:auto; object-fit:contain; border-radius:16px;
+      border:1px solid var(--border-gold);
+      box-shadow:0 20px 60px rgba(0,0,0,.62), 0 0 36px rgba(56,189,248,.12);
+    }
+    h1 { color:var(--gold-soft); margin:1.35rem 0 .5rem; font-size:2rem; }
+    .lead { color:var(--muted); font-size:1.05rem; line-height:1.6; max-width:780px; }
+    .notice { background:rgba(12,22,39,.92); border:1px solid var(--border-gold); border-radius:12px; padding:.95rem 1.15rem; margin:1.3rem 0; color:#dbeafe; font-size:.92rem; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1rem; margin:1.6rem 0; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:1.1rem; box-shadow:0 10px 28px rgba(0,0,0,.32); }
+    .card h3 { margin:0 0 .4rem; color:var(--gold-soft); font-size:1rem; }
+    .card p { margin:0; color:var(--muted); font-size:.88rem; line-height:1.5; }
+    pre { background:#040812; border:1px solid var(--border); border-radius:10px; padding:.9rem 1rem; overflow-x:auto; color:#c7ebff; font-size:.84rem; }
+    @media (forced-colors: active) { nav::after { display:none; } .card, .notice, .hero img { border:1px solid CanvasText; } }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="nav-brand">
+      <img src="assets/logo.png" alt="" />
+      <strong style="color:var(--gold-soft);">Roshi's Disk Space MCP</strong>
+    </div>
+    <div>
+      <a href="#install">Install</a>
+      <a href="#features">Features</a>
+      <a href="https://pypi.org/project/roshi-disk-space-mcp/">PyPI</a>
+      <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.RIAEvangelist/roshi-disk-space-mcp">MCP Registry</a>
+      <a href="https://glama.ai/mcp/servers/@RIAEvangelist/roshi-disk-space-mcp">Glama</a>
+      <a href="https://github.com/RIAEvangelist/roshi-disk-space-mcp">GitHub</a>
+    </div>
+  </nav>
+  <main>
+    <div class="hero">
+      <img src="assets/roshi-disk-space-mcp-header.png" alt="Roshi's Disk Space MCP — Galactic Black-Hole & Gravity-Well Disk Observatory" />
+    </div>
+    <h1>Roshi's Disk Space MCP</h1>
+    <p class="lead">100% offline, ultra-lite galactic disk utilization observatory featuring an interactive <strong>Gravity Well</strong> spacetime map, Squarified Treemap, Radial Sunburst accretion rings, smart Bloat Hunter, duplicate detector, and safe OS Recycle Bin cleanup.</p>
+    <div class="notice">
+      <strong>Local-First &amp; 100% Offline:</strong> Designed to install and run directly on your own computer or private server — zero cloud SaaS, zero external JavaScript CDNs, and first-class support for <strong>Hermes</strong>, Antigravity, Codex, Claude Code, OpenClaw, VS Code, and CLI scripts.
+    </div>
+    <section id="features" class="grid">
+      <div class="card"><h3>Interactive Gravity Well</h3><p>Explore heavy folders and files warping a live spacetime contour grid. Click golden-ringed folders to dive deeper; 0% CPU at rest.</p></div>
+      <div class="card"><h3>Treemap &amp; Sunburst</h3><p>Switch seamlessly between Gravity Well, Squarified Treemap, and 3-level Radial Sunburst maps rendered natively offline.</p></div>
+      <div class="card"><h3>Bloat Hunter &amp; Duplicates</h3><p>Automatically spots reclaimable caches, logs, dumps, and exact SHA-256 duplicates without choking your CPU or RAM.</p></div>
+      <div class="card"><h3>Safe Recycle Bin Cleanup</h3><p>Stage items in the Cleanup Tray, preview dry-run totals, and move to OS Recycle Bin with hard system-path protection.</p></div>
+    </section>
+    <section id="install">
+      <h2 style="color:var(--gold-soft);">Quick Start</h2>
+      <pre>python run_cli.py volumes
+python run_cli.py scan ~ --profile balanced
+python run_cli.py open-dashboard</pre>
+    </section>
+  </main>
+</body>
+</html>

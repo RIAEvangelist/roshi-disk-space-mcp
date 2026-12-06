@@ -1,0 +1,3415 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#08101c" />
+  <title>Roshi's Disk Space MCP · Galactic Gravity-Well Disk Observatory</title>
+  <link rel="icon" type="image/png" href="/assets/logo.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #050a14;
+      --bg2: #08101c;
+      --panel: rgba(12, 22, 39, 0.9);
+      --panel2: rgba(16, 30, 52, 0.94);
+      --border: rgba(56, 189, 248, 0.24);
+      --border-strong: rgba(56, 189, 248, 0.44);
+      --border-gold: rgba(212, 168, 83, 0.46);
+      --gold: #d4a853;
+      --gold-soft: #f2cf83;
+      --cyan: #38bdf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --text: #eef4fb;
+      --muted: #a6bbd4;
+      --scrollbar-track: #070e1c;
+      --scrollbar-thumb: #2b4466;
+      accent-color: var(--cyan);
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
+    @supports not (scrollbar-color: auto) {
+      ::-webkit-scrollbar { width: 10px; height: 10px; }
+      ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+      ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 6px; }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(ellipse 68% 36% at 50% -6%, rgba(212,168,83,0.12), transparent 68%),
+        radial-gradient(circle at 14% 10%, rgba(56,189,248,0.13), transparent 34rem),
+        radial-gradient(circle at 86% 18%, rgba(212,168,83,0.09), transparent 30rem),
+        radial-gradient(circle at 50% 62%, rgba(14, 34, 62, 0.45), transparent 55rem),
+        radial-gradient(1px 1px at 11% 19%, rgba(238,244,251,0.5), transparent),
+        radial-gradient(1px 1px at 27% 42%, rgba(56,189,248,0.45), transparent),
+        radial-gradient(1.2px 1.2px at 64% 14%, rgba(242,207,131,0.5), transparent),
+        radial-gradient(1px 1px at 81% 31%, rgba(238,244,251,0.42), transparent),
+        radial-gradient(1px 1px at 92% 68%, rgba(56,189,248,0.38), transparent),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 5.5rem;
+    }
+    header {
+      position: sticky; top: 0; z-index: 25;
+      backdrop-filter: blur(14px);
+      background:
+        radial-gradient(ellipse 52% 130% at 14% 50%, rgba(56,189,248,0.13), transparent 65%),
+        radial-gradient(ellipse 46% 130% at 86% 50%, rgba(212,168,83,0.12), transparent 65%),
+        rgba(5, 10, 20, 0.92);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.35rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 0.85rem; flex-wrap: wrap;
+      box-shadow: 0 10px 34px rgba(0, 0, 0, 0.5);
+    }
+    header::after {
+      content: "";
+      position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+      pointer-events: none;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(56, 189, 248, 0.42) 22%,
+        rgba(242, 207, 131, 0.88) 50%,
+        rgba(56, 189, 248, 0.42) 78%,
+        transparent 100%
+      );
+    }
+    .brand { display: flex; align-items: center; gap: 0.82rem; }
+    .brand-orb {
+      position: relative; width: 46px; height: 46px; flex: none;
+      border-radius: 50%;
+      display: grid; place-items: center;
+      background: radial-gradient(circle at 50% 50%, #030711 32%, rgba(56,189,248,0.18) 68%, rgba(212,168,83,0.14) 100%);
+      border: 1px solid var(--border-gold);
+      box-shadow: 0 0 18px rgba(56,189,248,0.22), inset 0 0 12px rgba(212,168,83,0.22);
+    }
+    .brand-orb img { width: 38px; height: 38px; object-fit: contain; }
+    .brand h1 { margin: 0; font-size: 1.08rem; color: var(--gold-soft); letter-spacing: 0.015em; }
+    .brand small { display: block; color: var(--muted); font-size: 0.74rem; letter-spacing: 0.01em; }
+    nav.tabs { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; }
+    .tab {
+      background: transparent; border: 1px solid var(--border); color: var(--muted);
+      padding: 0.42rem 0.82rem; border-radius: 9px; cursor: pointer; font-weight: 600; font-size: 0.84rem;
+    }
+    .tab.active, .tab:hover { color: var(--text); background: rgba(56,189,248,0.15); border-color: var(--cyan); }
+    .tab:focus-visible, .btn:focus-visible, button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+    .header-meta { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+      border: 1px solid var(--border); background: rgba(15, 27, 46, 0.85); color: var(--cyan);
+    }
+    .badge.gold { color: var(--gold-soft); border-color: var(--border-gold); background: rgba(212,168,83,0.1); }
+    .badge.ok { color: var(--green); border-color: rgba(52,211,153,0.45); background: rgba(52,211,153,0.1); }
+    .badge.warn { color: var(--amber); border-color: rgba(251,191,36,0.45); background: rgba(251,191,36,0.1); }
+    .badge.err { color: var(--red); border-color: rgba(248,113,113,0.45); background: rgba(248,113,113,0.12); }
+
+    main { max-width: 1420px; margin: 0 auto; padding: 1.15rem 1.35rem; }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      background: linear-gradient(135deg, #0e7490, #0284c7); border: 1px solid var(--cyan);
+      color: #fff; padding: 0.48rem 0.92rem; border-radius: 9px; cursor: pointer;
+      font-weight: 600; font-size: 0.84rem; display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .btn:hover { filter: brightness(1.08); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-gold { background: linear-gradient(135deg, #9a6d1c, #d4a853); border-color: var(--gold-soft); color: #08101c; }
+    .btn-ghost { background: rgba(56,189,248,0.08); border: 1px solid var(--border); color: var(--text); }
+    .btn-danger { background: rgba(248,113,113,0.16); border: 1px solid rgba(248,113,113,0.55); color: #fecaca; }
+    .btn-sm { padding: 0.3rem 0.62rem; font-size: 0.76rem; border-radius: 7px; }
+    input.field, select.field {
+      padding: 0.48rem 0.75rem; border-radius: 9px;
+      border: 1px solid var(--border); background: #091221; color: var(--text); font-size: 0.86rem;
+    }
+
+    /* Panels & Grids */
+    .panel {
+      background: linear-gradient(180deg, rgba(14, 26, 46, 0.92), rgba(8, 16, 30, 0.94));
+      border: 1px solid var(--border);
+      border-radius: 14px; padding: 1rem 1.15rem; margin-bottom: 1rem;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+    }
+    .panel h2 {
+      margin: 0 0 0.75rem; font-size: 0.98rem; color: var(--gold-soft);
+      display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; flex-wrap: wrap;
+      letter-spacing: 0.01em;
+    }
+    .volumes-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.85rem; margin-bottom: 1rem;
+    }
+    .vol-card {
+      background:
+        radial-gradient(circle at 92% 14%, rgba(56,189,248,0.10), transparent 55%),
+        linear-gradient(180deg, rgba(16, 30, 52, 0.94), rgba(8, 16, 30, 0.96));
+      border: 1px solid var(--border); border-radius: 14px; padding: 0.9rem 1rem;
+      display: flex; flex-direction: column; gap: 0.52rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34);
+    }
+    .vol-card.critical { border-color: rgba(248,113,113,0.58); }
+    .vol-card.warn { border-color: rgba(251,191,36,0.52); }
+    .vol-top { display: flex; align-items: center; gap: 0.75rem; }
+    .vol-platter { width: 46px; height: 46px; flex: none; }
+    .vol-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; flex: 1; min-width: 0; }
+    .vol-title { font-weight: 700; color: var(--text); font-size: 0.95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .vol-bar { height: 8px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
+    .vol-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+    .vol-meta { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); }
+
+    /* Scan Bar */
+    .scan-bar {
+      display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: center;
+      background: rgba(9,18,33,0.85); border: 1px solid var(--border); border-radius: 12px;
+      padding: 0.65rem 0.85rem; margin-bottom: 1rem;
+    }
+    .scan-bar input.field { flex: 1; min-width: 240px; }
+
+    /* Zen Mokugyo & Mallet Loader */
+    .mokugyo-banner {
+      display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+      background: linear-gradient(135deg, rgba(16,31,54,0.96), rgba(9,18,33,0.96));
+      border: 1px solid var(--border-gold); border-radius: 14px;
+      padding: 0.8rem 1.15rem; margin-bottom: 1rem;
+      box-shadow: 0 12px 34px rgba(0,0,0,0.45);
+    }
+    .mokugyo-stage { position: relative; width: 72px; height: 60px; flex: none; display: flex; align-items: flex-end; justify-content: center; }
+    .mokugyo-body { width: 52px; height: auto; object-fit: contain; transform-origin: center bottom; position: relative; z-index: 2; }
+    .mokugyo-mallet { position: absolute; width: 42px; top: 0; right: 0; transform-origin: 82% 80%; z-index: 3; }
+    .mokugyo-ripple { position: absolute; top: 18px; left: 50%; width: 32px; height: 14px; margin-left: -16px; border-radius: 50%; border: 2px solid var(--gold); opacity: 0; z-index: 1; }
+    .mokugyo-ripple.r2 { border-color: var(--cyan); }
+    .mokugyo-stage.mokugyo-lg { width: 112px; height: 94px; }
+    .mokugyo-stage.mokugyo-lg .mokugyo-body { width: 80px; }
+    .mokugyo-stage.mokugyo-lg .mokugyo-mallet { width: 64px; }
+    .mokugyo-stage.mokugyo-lg .mokugyo-ripple { top: 28px; width: 48px; height: 20px; margin-left: -24px; }
+    .viz-loader {
+      position: absolute; inset: 0; z-index: 8;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.55rem;
+      background: radial-gradient(circle at 50% 45%, rgba(12, 24, 46, 0.86), rgba(5, 11, 22, 0.92));
+      backdrop-filter: blur(4px);
+      text-align: center; padding: 1.25rem;
+      transition: opacity 0.22s ease;
+    }
+    .viz-loader-title { font-weight: 700; font-size: 0.96rem; color: var(--gold-soft); letter-spacing: 0.01em; }
+    .viz-loader-sub { font-size: 0.8rem; color: var(--muted); max-width: 380px; word-break: break-word; }
+    .scan-progress-track {
+      width: 100%; height: 9px; border-radius: 999px; margin: 0.42rem 0 0.25rem;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(56, 189, 248, 0.22); overflow: hidden;
+    }
+    .scan-progress-fill {
+      height: 100%; border-radius: 999px; width: 0%;
+      background: linear-gradient(90deg, #38bdf8 0%, #a78bfa 55%, #f2cf83 100%);
+      transition: width 0.35s ease;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .mokugyo-body { animation: mkPulse 1.25s ease-in-out infinite; }
+      .mokugyo-mallet { animation: mkTap 1.25s ease-in-out infinite; }
+      .mokugyo-ripple { animation: mkRipple 1.25s ease-out infinite; }
+      .mokugyo-ripple.r2 { animation-delay: 0.14s; }
+    }
+    @keyframes mkTap { 0%, 34%, 100% { transform: rotate(22deg); } 46% { transform: rotate(-16deg); } 60% { transform: rotate(10deg); } }
+    @keyframes mkPulse { 0%, 40%, 100% { transform: scale(1); } 48% { transform: scale(1.06, 0.94); } 62% { transform: scale(0.99, 1.02); } }
+    @keyframes mkRipple { 0%, 42% { opacity: 0; transform: scale(0.6); } 50% { opacity: 0.85; } 96% { opacity: 0; transform: scale(2.15); } 100% { opacity: 0; } }
+    @media (forced-colors: active) {
+      header, .panel, .vol-card, .viz-wrap, .tab, .btn, .badge, dialog.roshi-dialog {
+        border: 1px solid CanvasText;
+      }
+      .tab.active, .seg-btn.active { outline: 2px solid Highlight; }
+      header::after { display: none; }
+    }
+
+    /* Main Explorer Split: Stage + Inspector */
+    .stage-grid { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 1rem; align-items: start; }
+    @media (max-width: 1020px) { .stage-grid { grid-template-columns: 1fr; } }
+
+    .breadcrumbs {
+      display: flex; align-items: center; gap: 0.3rem; flex-wrap: wrap;
+      font-size: 0.82rem; margin-bottom: 0.65rem;
+    }
+    .crumb {
+      background: rgba(56,189,248,0.09); border: 1px solid var(--border); color: var(--text);
+      padding: 0.22rem 0.55rem; border-radius: 7px; cursor: pointer; font-weight: 600;
+    }
+    .crumb:hover { border-color: var(--cyan); background: rgba(56,189,248,0.18); }
+    .crumb.current { border-color: var(--border-gold); color: var(--gold-soft); background: rgba(212,168,83,0.12); }
+
+    .viz-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap;
+      margin-bottom: 0.65rem;
+    }
+    .seg-group { display: inline-flex; background: #091221; border: 1px solid var(--border); border-radius: 9px; padding: 2px; gap: 2px; }
+    .seg-btn {
+      background: transparent; border: none; color: var(--muted); padding: 0.34rem 0.72rem;
+      border-radius: 7px; cursor: pointer; font-weight: 600; font-size: 0.79rem;
+    }
+    .seg-btn.active { background: rgba(56,189,248,0.2); color: var(--text); }
+
+    .viz-wrap {
+      position: relative; width: 100%; height: 560px;
+      background:
+        radial-gradient(ellipse 64% 48% at 50% 50%, rgba(16, 36, 66, 0.82) 0%, rgba(5, 11, 22, 0.96) 64%, #02050c 100%);
+      border: 1px solid var(--border-strong); border-radius: 14px; overflow: hidden;
+      box-shadow: inset 0 0 65px rgba(0, 0, 0, 0.72), 0 0 28px rgba(56, 189, 248, 0.08);
+    }
+    .gravity-hud {
+      position: absolute; top: 10px; left: 12px; right: 12px; z-index: 12;
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;
+      pointer-events: none;
+    }
+    .gravity-hud-group {
+      pointer-events: auto;
+      display: inline-flex; align-items: center; gap: 0.25rem;
+      background: rgba(5, 11, 22, 0.82); backdrop-filter: blur(8px);
+      border: 1px solid var(--border); border-radius: 9px; padding: 3px;
+    }
+    .hud-btn {
+      background: transparent; border: 1px solid transparent; color: var(--muted);
+      padding: 0.25rem 0.58rem; border-radius: 6px; cursor: pointer;
+      font-size: 0.74rem; font-weight: 600;
+    }
+    .hud-btn:hover { color: var(--text); background: rgba(56,189,248,0.14); }
+    .hud-btn.active { color: var(--gold-soft); background: rgba(212,168,83,0.18); border-color: var(--border-gold); }
+    .gravity-hint {
+      position: absolute; bottom: 9px; right: 12px; z-index: 11; pointer-events: none;
+      font-size: 0.71rem; color: rgba(166, 187, 212, 0.78);
+      background: rgba(5, 11, 22, 0.68); padding: 0.18rem 0.52rem; border-radius: 999px;
+      border: 1px solid rgba(56,189,248,0.16);
+    }
+    #gravityCanvas { cursor: grab; touch-action: none; }
+    #gravityCanvas.dragging { cursor: grabbing; }
+    #gravityCanvas.over-body { cursor: pointer; }
+    #gravityCanvas, #treemapCanvas { width: 100%; height: 100%; display: block; cursor: pointer; }
+    #sunburstSvg { width: 100%; height: 100%; display: block; }
+    .viz-tooltip {
+      position: absolute; pointer-events: none; z-index: 15;
+      background: rgba(8, 16, 28, 0.95); border: 1px solid var(--border-gold);
+      border-radius: 10px; padding: 0.55rem 0.75rem; font-size: 0.79rem;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.65); max-width: 310px;
+    }
+    .viz-tooltip strong { color: var(--gold-soft); display: block; word-break: break-all; }
+    .viz-legend-bar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;
+      margin-top: 0.55rem; font-size: 0.76rem; color: var(--muted);
+    }
+
+    /* Inspector Card */
+    .inspector-box { display: flex; flex-direction: column; gap: 0.75rem; }
+    .stat-row { display: flex; justify-content: space-between; font-size: 0.82rem; padding: 0.35rem 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .stat-row span:first-child { color: var(--muted); }
+    .path-code {
+      display: block; background: #060c16; border: 1px solid var(--border); border-radius: 8px;
+      padding: 0.45rem 0.6rem; font-size: 0.76rem; color: #c7ebff; word-break: break-all; font-family: ui-monospace, Consolas, monospace;
+    }
+
+    /* Charts Row */
+    .charts-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+    .donut-wrap { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .cat-list { flex: 1; min-width: 180px; display: grid; gap: 0.42rem; }
+    .cat-item { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: 0.8rem; }
+    .cat-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; display: inline-block; }
+    .age-bars { display: grid; gap: 0.55rem; }
+    .age-row { display: grid; grid-template-columns: 88px 1fr 80px; gap: 0.55rem; align-items: center; font-size: 0.8rem; }
+    .age-track { height: 11px; border-radius: 999px; background: rgba(255,255,255,0.07); overflow: hidden; }
+    .age-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--cyan), var(--gold)); }
+
+    /* Accessible Sortable Tables */
+    .table-region { overflow-x: auto; }
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; min-inline-size: 640px; }
+    table.data-table caption { text-align: left; font-weight: 700; color: var(--gold-soft); margin-bottom: 0.55rem; font-size: 0.92rem; }
+    table.data-table th, table.data-table td {
+      text-align: left; padding: 0.56rem 0.68rem; border-bottom: 1px solid rgba(255,255,255,0.07); vertical-align: middle;
+    }
+    table.data-table th { color: var(--cyan); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    table.data-table th:has(> button) { padding: 0; }
+    table.data-table th > button {
+      width: 100%; min-height: 32px; padding: 0.56rem 0.68rem; text-align: left;
+      background: transparent; border: none; color: inherit; font: inherit; text-transform: inherit;
+      letter-spacing: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem;
+    }
+    table.data-table th[aria-sort="ascending"] > button::after { content: "▲"; font-size: 0.68rem; color: var(--gold-soft); }
+    table.data-table th[aria-sort="descending"] > button::after { content: "▼"; font-size: 0.68rem; color: var(--gold-soft); }
+    table.data-table tbody tr { cursor: pointer; }
+    table.data-table tbody tr:hover { background: rgba(56,189,248,0.09); }
+    table.data-table tbody tr.row-selected { background: rgba(212,168,83,0.16); outline: 1px solid var(--border-gold); }
+    table.data-table tbody tr.row-staged {
+      background: rgba(248, 113, 113, 0.12);
+      box-shadow: inset 3px 0 0 #f87171;
+    }
+    table.data-table tbody tr.row-staged:hover { background: rgba(248, 113, 113, 0.18); }
+    .btn-staged {
+      background: rgba(248, 113, 113, 0.2) !important;
+      border-color: rgba(248, 113, 113, 0.65) !important;
+      color: #fecaca !important;
+      font-weight: 700 !important;
+    }
+    .btn-staged:hover { background: rgba(248, 113, 113, 0.32) !important; }
+    .tray-inline-tag {
+      display: inline-block; margin-left: 0.4rem; padding: 0.08rem 0.42rem;
+      border-radius: 999px; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.04em;
+      text-transform: uppercase; vertical-align: middle;
+      background: rgba(248, 113, 113, 0.22); border: 1px solid rgba(248, 113, 113, 0.6); color: #fecaca;
+    }
+    .tray-header-btn {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      background: rgba(248, 113, 113, 0.2); border: 1px solid rgba(248, 113, 113, 0.6);
+      color: #fecaca; border-radius: 999px; padding: 0.24rem 0.72rem;
+      font-size: 0.76rem; font-weight: 700; cursor: pointer;
+    }
+    .tray-header-btn:hover { background: rgba(248, 113, 113, 0.32); }
+    .size-bar-cell { display: flex; align-items: center; gap: 0.5rem; }
+    .mini-bar { width: 64px; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; flex: none; }
+    .mini-bar > span { display: block; height: 100%; border-radius: 999px; }
+
+    /* Cleanup Staging Tray */
+    .cleanup-tray {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 35;
+      background: rgba(9, 17, 30, 0.97); backdrop-filter: blur(12px);
+      border-top: 2px solid rgba(248, 113, 113, 0.65);
+      padding: 0.72rem 1.35rem;
+      display: flex; flex-direction: column; gap: 0.5rem;
+      box-shadow: 0 -12px 40px rgba(0,0,0,0.68);
+    }
+    .cleanup-tray-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    }
+    .tray-chips {
+      display: flex; gap: 0.42rem; flex-wrap: wrap; max-height: 76px; overflow-y: auto;
+    }
+    .tray-chip {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      background: rgba(248, 113, 113, 0.14); border: 1px solid rgba(248, 113, 113, 0.45);
+      color: #fee2e2; border-radius: 999px; padding: 0.18rem 0.58rem; font-size: 0.74rem;
+      max-width: 280px;
+    }
+    .tray-chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+    .tray-chip-rm {
+      background: none; border: none; color: #fca5a5; cursor: pointer;
+      font-size: 0.86rem; line-height: 1; padding: 0 0.12rem; font-weight: 700;
+    }
+    .tray-chip-rm:hover { color: #ffffff; }
+    @keyframes trayPulse {
+      0% { box-shadow: 0 -12px 40px rgba(248,113,113,0.42); border-top-color: #fca5a5; }
+      100% { box-shadow: 0 -12px 40px rgba(0,0,0,0.68); border-top-color: rgba(248,113,113,0.65); }
+    }
+    .cleanup-tray.tray-pulse { animation: trayPulse 0.65s ease-out; }
+    .roshi-toast {
+      position: fixed; right: 18px; bottom: 112px; z-index: 50;
+      display: flex; align-items: center; gap: 0.65rem; max-width: min(460px, 90vw);
+      background: rgba(11, 22, 38, 0.97); border: 1px solid rgba(248, 113, 113, 0.65);
+      color: var(--text); border-radius: 12px; padding: 0.62rem 0.9rem;
+      font-size: 0.82rem; box-shadow: 0 14px 36px rgba(0,0,0,0.62);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .roshi-toast.toast-ok { border-color: rgba(52, 211, 153, 0.55); }
+    .roshi-toast.toast-info { border-color: rgba(56, 189, 248, 0.55); }
+    .conn-dot {
+      display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+      margin-right: 0.35rem; background: var(--green); vertical-align: middle;
+    }
+    .conn-reconnecting .conn-dot { background: var(--amber); animation: connBlink 1s infinite; }
+    @keyframes connBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+    /* Native <dialog> Styling (Modern Web Guidance) */
+    dialog.roshi-dialog {
+      width: min(560px, 94vw);
+      background: linear-gradient(180deg, #101f36 0%, #0a1424 100%);
+      border: 1px solid var(--border-gold); border-radius: 18px;
+      color: var(--text); padding: 1.45rem 1.6rem;
+      box-shadow: 0 28px 80px rgba(0,0,0,0.78);
+    }
+    dialog.roshi-dialog:modal { overscroll-behavior: contain; }
+    dialog.roshi-dialog::backdrop {
+      background: rgba(4, 9, 18, 0.8); backdrop-filter: blur(7px);
+      overflow: hidden; overscroll-behavior: contain;
+    }
+    .roshi-dialog-head { display: flex; align-items: center; gap: 0.85rem; }
+    .pill-tag {
+      display: inline-block; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em;
+      text-transform: uppercase; color: var(--cyan); background: rgba(56,189,248,0.14);
+      border: 1px solid rgba(56,189,248,0.4); border-radius: 999px; padding: 2px 9px;
+    }
+    .meta-strip {
+      background: rgba(6, 13, 24, 0.8); border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.58rem 0.8rem; font-size: 0.8rem; color: #cbd5e1;
+    }
+    .meta-strip code { color: var(--cyan); }
+    .dialog-actions { display: flex; gap: 0.65rem; justify-content: flex-end; flex-wrap: wrap; margin-top: 1rem; }
+    .staged-list { max-height: 220px; overflow-y: auto; display: grid; gap: 0.35rem; margin: 0.75rem 0; }
+    .staged-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.6rem;
+      background: rgba(6,13,24,0.75); border: 1px solid var(--border); border-radius: 8px; padding: 0.42rem 0.65rem; font-size: 0.8rem;
+    }
+
+    .roshi-app-pill {
+      position: fixed; bottom: 72px; left: 18px; z-index: 40;
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      background: rgba(15,27,46,0.95); color: var(--gold-soft);
+      border: 1px solid var(--border-gold); border-radius: 999px;
+      padding: 0.42rem 0.85rem; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.48);
+    }
+    pre.code-block {
+      background: #060c16; border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.85rem 1rem; overflow-x: auto; font-size: 0.8rem; color: #c7ebff; margin: 0.4rem 0 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-orb">
+        <img src="/assets/logo.png" alt="Roshi's Disk Space MCP" onerror="this.style.display='none'" />
+      </div>
+      <div>
+        <h1>Roshi's Disk Space MCP</h1>
+        <small>Galactic Gravity-Well Disk Physics &amp; 100% Offline Storage Observatory</small>
+      </div>
+    </div>
+    <nav class="tabs" aria-label="Dashboard sections">
+      <button type="button" class="tab active" data-tab="explore">Gravity Well &amp; Maps</button>
+      <button type="button" class="tab" data-tab="heavy">Heavy &amp; Dusty Giants</button>
+      <button type="button" class="tab" data-tab="bloat">Bloat Hunter</button>
+      <button type="button" class="tab" data-tab="duplicates">Duplicates</button>
+      <button type="button" class="tab" data-tab="connect">Hosting &amp; AI Hosts</button>
+    </nav>
+    <div class="header-meta">
+      <button type="button" id="trayHeaderBtn" class="tray-header-btn hidden" title="Review items staged in Cleanup Tray">🗑 Tray (0)</button>
+      <span id="connBadge" class="badge ok" title="Live connection to Roshi Disk Space MCP daemon"><span class="conn-dot"></span>Connected</span>
+      <span id="hostingBadge" class="badge ok">LOCAL ONLY</span>
+      <span id="ramBadge" class="badge gold">RAM --</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- Live Volumes Strip -->
+    <section aria-label="Mounted drives">
+      <div id="volumesGrid" class="volumes-grid"></div>
+    </section>
+
+    <!-- Scan Launcher Bar -->
+    <section class="scan-bar" aria-label="Scan launcher">
+      <input id="scanPathInput" class="field" type="text" placeholder="Enter drive or folder path to analyze (default: ~ home folder)..." aria-label="Directory path to scan" />
+      <button type="button" id="homeScanBtn" class="btn btn-ghost btn-sm" title="Scan system home folder (~)">~ Home</button>
+      <select id="profileSelect" class="field" aria-label="Resource profile">
+        <option value="gentle">Gentle (25% CPU)</option>
+        <option value="balanced" selected>Balanced (Default)</option>
+        <option value="max">Max Speed (80% CPU)</option>
+      </select>
+      <button type="button" id="startScanBtn" class="btn btn-gold">Scan &amp; Map</button>
+      <select id="scanSelect" class="field" aria-label="Saved scan snapshots" style="max-width:290px;"></select>
+      <button type="button" id="refreshBtn" class="btn btn-ghost btn-sm">Refresh</button>
+    </section>
+
+    <!-- Animated Zen Mokugyo & Mallet Scan Progress Banner -->
+    <section id="scanProgressBanner" class="mokugyo-banner hidden" aria-live="polite">
+      <div class="mokugyo-stage" aria-hidden="true">
+        <div class="mokugyo-ripple"></div>
+        <div class="mokugyo-ripple r2"></div>
+        <img class="mokugyo-body" src="/assets/mokugyo.png" alt="" />
+        <img class="mokugyo-mallet" src="/assets/mokugyo-mallet.png" alt="" />
+      </div>
+      <div style="flex:1;min-width:240px;">
+        <div style="font-weight:700;color:var(--gold-soft);font-size:0.95rem;display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+          <span id="progHeadline">Mapping gravitational mass...</span>
+          <span id="progVolumeMetric" class="badge gold">0 B scanned</span>
+          <span id="progStats" class="badge">0 files</span>
+          <span id="progCheckpoint" class="badge ok">SQLite checkpointed</span>
+        </div>
+        <div class="scan-progress-track" role="progressbar" id="progBarRole" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="progBarFill" class="scan-progress-fill"></div>
+        </div>
+        <div id="progPath" class="muted" style="font-size:0.78rem;margin-top:0.2rem;word-break:break-all;">Starting scan...</div>
+      </div>
+      <div style="display:flex;gap:0.45rem;align-items:center;flex-wrap:wrap;">
+        <select id="liveProfileSelect" class="field" style="padding:0.28rem 0.5rem;font-size:0.78rem;" aria-label="Change active scan speed live">
+          <option value="gentle">Gentle (25%)</option>
+          <option value="balanced" selected>Balanced</option>
+          <option value="max">Max (80%)</option>
+        </select>
+        <button type="button" id="pauseScanBtn" class="btn btn-gold btn-sm">⏸ Pause</button>
+        <button type="button" id="cancelScanBtn" class="btn btn-danger btn-sm">Cancel</button>
+      </div>
+    </section>
+
+    <!-- Crash-Safe Resumable Scans Banner (persists across Pause, Cancel, or App/Daemon Close) -->
+    <section id="resumableBanner" class="panel hidden" style="border-color:var(--border-gold);padding:0.8rem 1.05rem;" aria-live="polite">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.65rem;flex-wrap:wrap;margin-bottom:0.45rem;">
+        <strong style="color:var(--gold-soft);font-size:0.92rem;">Paused / Interrupted Scans (Saved in SQLite)</strong>
+        <span class="muted" style="font-size:0.76rem;">Pick right back up where you left off — even after closing the app.</span>
+      </div>
+      <div id="resumableList" style="display:grid;gap:0.45rem;"></div>
+    </section>
+
+    <!-- TAB 1: GRAVITY WELL & MAPS -->
+    <section id="tab-explore">
+      <div class="stage-grid">
+        <div class="panel">
+          <div class="viz-toolbar">
+            <div id="breadcrumbs" class="breadcrumbs"></div>
+            <div style="display:flex;gap:0.45rem;align-items:center;flex-wrap:wrap;">
+              <button type="button" id="upLevelBtn" class="btn btn-ghost btn-sm" disabled>↑ Up Level</button>
+              <div class="seg-group" role="group" aria-label="Visualization mode">
+                <button type="button" class="seg-btn active" data-viz="gravity">Gravity Well</button>
+                <button type="button" class="seg-btn" data-viz="treemap">Treemap</button>
+                <button type="button" class="seg-btn" data-viz="sunburst">Sunburst</button>
+              </div>
+              <select id="scaleSelect" class="field" style="padding:0.28rem 0.55rem;font-size:0.78rem;" aria-label="Mass scaling">
+                <option value="sqrt" selected>Sqrt Mass</option>
+                <option value="log">Log Mass</option>
+                <option value="linear">Linear Mass</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="viz-wrap" id="vizContainer">
+            <div id="gravityHud" class="gravity-hud">
+              <div class="gravity-hud-group" role="group" aria-label="Gravity well camera preset">
+                <button type="button" class="hud-btn active" data-gview="fabric3d">3D Fabric</button>
+                <button type="button" class="hud-btn" data-gview="profile">Well Depth</button>
+                <button type="button" class="hud-btn" data-gview="topdown">Top-Down</button>
+              </div>
+              <div class="gravity-hud-group" role="group" aria-label="3D camera zoom and reset">
+                <button type="button" class="hud-btn" id="camZoomOut" title="Zoom out" aria-label="Zoom out">−</button>
+                <button type="button" class="hud-btn" id="camZoomIn" title="Zoom in" aria-label="Zoom in">+</button>
+                <button type="button" class="hud-btn" id="camReset" title="Reset 3D camera">Reset</button>
+              </div>
+            </div>
+            <div id="gravityHint" class="gravity-hint">Drag empty space to orbit/tilt · Drag any planet to warp gravity · Click to inspect · Double-click folder to enter</div>
+            <canvas id="gravityCanvas" aria-label="Interactive 3D Gravity Well spacetime disk utilization chart"></canvas>
+            <canvas id="treemapCanvas" class="hidden" aria-label="Interactive Squarified Treemap disk utilization chart"></canvas>
+            <svg id="sunburstSvg" class="hidden" viewBox="0 0 640 530" aria-label="Interactive Radial Sunburst disk map"></svg>
+            <div id="vizLoader" class="viz-loader" role="status" aria-live="polite">
+              <div class="mokugyo-stage mokugyo-lg" aria-hidden="true">
+                <div class="mokugyo-ripple"></div>
+                <div class="mokugyo-ripple r2"></div>
+                <img class="mokugyo-body" src="/assets/mokugyo.png" alt="" />
+                <img class="mokugyo-mallet" src="/assets/mokugyo-mallet.png" alt="" />
+              </div>
+              <div id="vizLoaderTitle" class="viz-loader-title">Mapping gravitational mass...</div>
+              <div id="vizLoaderSub" class="viz-loader-sub">Loading disk observatory snapshot</div>
+            </div>
+            <div id="vizTooltip" class="viz-tooltip hidden"></div>
+          </div>
+          <div class="viz-legend-bar">
+            <span>Tip: <strong>Deeper funnel = heavier disk mass.</strong> Click a planet to inspect · <strong>Double-click a golden-ringed folder</strong> to enter its gravity well.</span>
+            <span id="wellSummary"></span>
+          </div>
+        </div>
+
+        <!-- Inspector Sidebar -->
+        <aside class="panel inspector-box" aria-label="Selected item inspector">
+          <h2><span>Mass Inspector</span><span style="display:inline-flex;gap:0.35rem;align-items:center;"><span id="inspTrayBadge" class="badge err hidden">IN TRAY</span><span id="inspBadge" class="badge">Ready</span></span></h2>
+          <div id="inspectorEmpty" class="muted" style="font-size:0.84rem;line-height:1.5;">
+            Select any planet/mass in the Gravity Well, Treemap, Sunburst, or table below to inspect exact size, age, path, open in Explorer, or stage for cleanup.
+          </div>
+          <div id="inspectorBody" class="hidden">
+            <div style="font-weight:700;font-size:1rem;color:var(--gold-soft);word-break:break-word;" id="inspName"></div>
+            <code id="inspPath" class="path-code" style="margin:0.45rem 0;"></code>
+            <div class="stat-row"><span>Size</span><strong id="inspSize"></strong></div>
+            <div class="stat-row"><span>Share of Folder</span><strong id="inspPct"></strong></div>
+            <div class="stat-row"><span>Category</span><strong id="inspCat"></strong></div>
+            <div class="stat-row"><span>Contents</span><strong id="inspCounts"></strong></div>
+            <div class="stat-row"><span>Last Modified Age</span><strong id="inspAge"></strong></div>
+            <div style="display:grid;gap:0.45rem;margin-top:0.85rem;">
+              <button type="button" id="inspDiveBtn" class="btn btn-gold">Dive Into Folder</button>
+              <button type="button" id="inspStageBtn" class="btn">+ Add to Cleanup Tray</button>
+              <div style="display:flex;gap:0.45rem;">
+                <button type="button" id="inspExplorerBtn" class="btn btn-ghost" style="flex:1;">Reveal in Explorer</button>
+                <button type="button" id="inspCopyBtn" class="btn btn-ghost btn-sm" title="Copy full path to clipboard">Copy Path</button>
+              </div>
+              <div id="inspActionMsg" class="muted" style="font-size:0.76rem;min-height:1rem;line-height:1.4;"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Local Offline Charts Row -->
+      <div class="charts-row">
+        <div class="panel">
+          <h2><span>Category Distribution</span><span id="catTotalBadge" class="badge gold"></span></h2>
+          <div class="donut-wrap">
+            <svg id="categoryDonut" width="176" height="176" viewBox="0 0 180 180" aria-label="File category donut chart"></svg>
+            <div id="categoryLegend" class="cat-list"></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h2><span>File Age Distribution</span><span class="badge">Stale Space Tracker</span></h2>
+          <div id="ageHistogram" class="age-bars"></div>
+        </div>
+      </div>
+
+      <!-- Current Folder Children Table (Accessible Sortable Table) -->
+      <div class="panel">
+        <h2>
+          <span>Directory Contents</span>
+          <input id="filterInput" class="field" type="search" placeholder="Filter current view..." style="max-width:260px;padding:0.32rem 0.65rem;" aria-label="Filter directory contents" />
+        </h2>
+        <div id="tableStatus" class="sr-only" role="status"></div>
+        <div class="table-region" role="region" aria-labelledby="dirTableCaption" tabindex="0">
+          <table id="dirTable" class="data-table">
+            <caption id="dirTableCaption">Children of current folder sorted by disk utilization</caption>
+            <thead>
+              <tr>
+                <th scope="col" data-type="text"><button type="button" commandfor="dirTable" command="--sort" aria-description="Sortable">Name</button></th>
+                <th scope="col" data-type="text"><button type="button" commandfor="dirTable" command="--sort" aria-description="Sortable">Type</button></th>
+                <th scope="col" data-type="number" aria-sort="descending"><button type="button" commandfor="dirTable" command="--sort" aria-description="Sortable">Size</button></th>
+                <th scope="col" data-type="number"><button type="button" commandfor="dirTable" command="--sort" aria-description="Sortable">Share</button></th>
+                <th scope="col" data-type="number"><button type="button" commandfor="dirTable" command="--sort" aria-description="Sortable">Files</button></th>
+                <th scope="col" data-type="number"><button type="button" commandfor="dirTable" command="--sort" aria-description="Sortable">Age (d)</button></th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="dirTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: HEAVY & DUSTY GIANTS -->
+    <section id="tab-heavy" class="hidden">
+      <div class="charts-row">
+        <div class="panel">
+          <h2><span>Largest Single Files</span><span class="badge gold">Top 30</span></h2>
+          <div class="table-region" tabindex="0">
+            <table class="data-table" style="min-inline-size:500px;">
+              <thead><tr><th>File</th><th>Size</th><th>Age</th><th>Action</th></tr></thead>
+              <tbody id="topFilesBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <h2><span>Dusty Giants (&gt;180 Days Untouched)</span><span class="badge warn">Cold Storage</span></h2>
+          <div class="table-region" tabindex="0">
+            <table class="data-table" style="min-inline-size:500px;">
+              <thead><tr><th>File</th><th>Size</th><th>Age</th><th>Action</th></tr></thead>
+              <tbody id="dustyBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: BLOAT HUNTER -->
+    <section id="tab-bloat" class="hidden">
+      <div class="panel">
+        <h2>
+          <span>Smart Bloat &amp; Cache Hotspots</span>
+          <div style="display:flex;gap:0.5rem;align-items:center;">
+            <span id="bloatSummaryBadge" class="badge ok"></span>
+            <button type="button" id="reloadBloatBtn" class="btn btn-ghost btn-sm">Re-evaluate</button>
+          </div>
+        </h2>
+        <p class="muted" style="font-size:0.84rem;margin:0 0 0.8rem;">
+          Identifies reclaimable caches (<code>node_modules</code>, <code>__pycache__</code>, build outputs, temp/logs, installers, crash dumps) while flagging local AI model stores to manage cleanly via Roshi's Model Manager.
+        </p>
+        <div class="table-region" tabindex="0">
+          <table class="data-table">
+            <thead><tr><th>Hotspot</th><th>Category</th><th>Safety</th><th>Size</th><th>Recommendation</th><th>Action</th></tr></thead>
+            <tbody id="bloatBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: DUPLICATES -->
+    <section id="tab-duplicates" class="hidden">
+      <div class="panel">
+        <h2>
+          <span>Snapshot Duplicate Finder (Instant · Zero Disk I/O)</span>
+          <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+            <select id="dupMatchMode" class="field" style="padding:0.25rem 0.5rem;font-size:0.78rem;" aria-label="Duplicate match strategy">
+              <option value="size_ext" selected>Same Extension + Size (Zero Disk I/O)</option>
+              <option value="name_size">Exact Name + Size Only (Zero Disk I/O)</option>
+              <option value="size_only">Exact Byte Size Only (Zero Disk I/O)</option>
+            </select>
+            <label style="font-size:0.8rem;color:var(--muted);">Min MB:
+              <input id="dupMinMb" class="field" type="number" min="0.5" step="0.5" value="5" style="width:76px;padding:0.25rem 0.45rem;" />
+            </label>
+            <button type="button" id="runDupBtn" class="btn btn-gold btn-sm">Find Duplicates</button>
+          </div>
+        </h2>
+        <div id="dupStatus" class="muted" style="font-size:0.84rem;margin-bottom:0.8rem;">
+          Click <strong>Find Duplicates</strong> to match duplicate files purely from your saved SQLite snapshot metadata — <strong>zero disk reads</strong> and instant results.
+        </div>
+        <div id="dupGroups"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: HOSTING & CONNECT AI HOSTS -->
+    <section id="tab-connect" class="hidden">
+      <div class="panel">
+        <h2><span>Hosting &amp; Private LAN Access (Rule 10)</span><span id="hostingModeTag" class="badge ok">LOCAL ONLY</span></h2>
+        <p class="muted" style="font-size:0.85rem;margin-top:0;">
+          Defaults strictly to <strong>Local Only</strong> (<code>127.0.0.1</code> behind <code>https://roshi.disk.local/</code>). Opt in to <strong>Intranet (LAN)</strong> with automatic Bearer token auth to inspect disk space from another device on your private network.
+        </p>
+        <div style="display:flex;gap:0.65rem;flex-wrap:wrap;align-items:center;margin-bottom:0.8rem;">
+          <button type="button" id="toggleHostingBtn" class="btn btn-gold">Enable Intranet (LAN)</button>
+          <button type="button" id="rotateTokenBtn" class="btn btn-ghost btn-sm">Rotate Bearer Token</button>
+          <span id="hostingTokenInfo" class="muted" style="font-size:0.8rem;"></span>
+        </div>
+        <div id="hostingUrlsBox" class="meta-strip"></div>
+      </div>
+
+      <div class="panel">
+        <h2><span>Connect Any AI Host (Hermes, Antigravity, Codex, Claude Code, VS Code, CLI)</span></h2>
+        <p class="muted" style="font-size:0.84rem;margin-top:0;">
+          100% local &amp; open-source friendly — zero cloud SaaS, zero external CDNs.
+        </p>
+        <strong style="color:var(--gold-soft);font-size:0.85rem;">Hermes / Claude Code / Codex / Cursor / VS Code MCP (`stdio`)</strong>
+        <pre class="code-block">{
+  "mcpServers": {
+    "roshi-disk-space-mcp": {
+      "command": "python",
+      "args": ["<PLUGIN_ROOT>/roshi-disk-space-mcp/bootstrap_mcp.py"]
+    }
+  }
+}</pre>
+        <strong style="color:var(--gold-soft);font-size:0.85rem;">Standalone CLI</strong>
+        <pre class="code-block">python run_cli.py volumes
+python run_cli.py scan ~ --profile balanced
+python run_cli.py bloat
+python run_cli.py open-dashboard</pre>
+      </div>
+    </section>
+  </main>
+
+  <!-- Cleanup Staging Tray -->
+  <div id="cleanupTray" class="cleanup-tray hidden" role="region" aria-label="Cleanup staging tray">
+    <div class="cleanup-tray-row">
+      <div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap;">
+        <span class="badge err" id="trayCountBadge">0 IN TRAY</span>
+        <strong style="color:var(--gold-soft);" id="traySummary">0 items staged</strong>
+        <span class="muted" style="font-size:0.8rem;">Reversible OS Recycle Bin by default</span>
+      </div>
+      <div style="display:flex;gap:0.55rem;align-items:center;">
+        <button type="button" id="clearTrayBtn" class="btn btn-ghost btn-sm">Clear Tray</button>
+        <button type="button" id="reviewCleanupBtn" class="btn btn-danger">Preview &amp; Clean...</button>
+      </div>
+    </div>
+    <div id="trayChips" class="tray-chips" aria-label="Staged items in cleanup tray"></div>
+  </div>
+  <div id="roshiToast" class="roshi-toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Native <dialog> Confirmation Modal (Modern Web Guidance Rule 1) -->
+  <dialog id="cleanupDialog" class="roshi-dialog" aria-labelledby="cleanupDialogTitle">
+    <h1 id="cleanupDialogTitle" style="font-size:1.15rem;margin:0 0 0.4rem;color:var(--gold-soft);">Confirm Disk Cleanup</h1>
+    <p class="muted" style="font-size:0.85rem;margin:0 0 0.6rem;">
+      Review each path carefully before removing. Protected system directories and Roshi vaults are automatically blocked.
+    </p>
+    <div style="display:flex;gap:0.8rem;margin:0.5rem 0;font-size:0.84rem;">
+      <label><input type="radio" name="cleanMode" value="recycle_bin" checked /> Move to Recycle Bin (Recommended, reversible)</label>
+      <label><input type="radio" name="cleanMode" value="permanent" /> Permanent Delete</label>
+    </div>
+    <div id="dialogStagedList" class="staged-list"></div>
+    <div id="dialogTotalStrip" class="meta-strip"></div>
+    <div id="dialogResultMsg" style="min-height:1.2rem;font-size:0.82rem;margin-top:0.5rem;"></div>
+    <form method="dialog" class="dialog-actions">
+      <button type="submit" value="cancel" class="btn btn-ghost" autofocus>Cancel</button>
+      <button type="button" id="confirmCleanExecBtn" class="btn btn-danger">Move to Recycle Bin</button>
+    </form>
+  </dialog>
+
+  __APP_INSTALL_WIDGET__
+
+  <script>
+    const CAT_META = {
+      video: { label: 'Video & Media', color: '#f472b6' },
+      models_data: { label: 'AI Models & Data', color: '#a78bfa' },
+      disk_images: { label: 'Disk Images & VMs', color: '#fb7185' },
+      archives: { label: 'Archives & Bundles', color: '#fbbf24' },
+      apps_bin: { label: 'Apps & Binaries', color: '#38bdf8' },
+      code_deps: { label: 'Code & Packages', color: '#34d399' },
+      images: { label: 'Images & Graphics', color: '#22d3ee' },
+      audio: { label: 'Audio & Recordings', color: '#c084fc' },
+      documents: { label: 'Documents & PDFs', color: '#d4a853' },
+      logs_temp: { label: 'Logs, Dumps & Temp', color: '#fb923c' },
+      other: { label: 'Other Files', color: '#94a3b8' },
+    };
+
+    const state = {
+      activeScanId: null,
+      defaultHomePath: '',
+      currentPath: null,
+      activeTab: 'explore',
+      exploreData: null,
+      treeData: null,
+      heavyData: null,
+      selectedNode: null,
+      vizMode: 'gravity',
+      gravityView: 'fabric3d', // 'fabric3d' | 'profile' | 'topdown'
+      cam: { yaw: -0.52, pitch: 0.56, zoom: 1.04 },
+      massScale: 'sqrt',
+      staged: new Map(), // path -> { path, name, size_bytes, size_human, is_dir }
+      pollTimer: null,
+      gravityBodies: [],
+      gravityMesh: null,
+      rescanBaseline: null, // Map(pathLower -> prevSizeBytes) when rescanning same folder
+      treemapRects: [],
+      hoveredBody: null,
+      animRaf: null,
+      serverBootId: null,
+      serverOnline: true,
+      _reconnectTimer: null,
+      _syncTimer: null,
+      _toastTimer: null,
+    };
+
+    const UI_STATE_KEY = 'roshi_disk_ui_state_v1';
+    function saveUiSession() {
+      try {
+        sessionStorage.setItem(UI_STATE_KEY, JSON.stringify({
+          activeScanId: state.activeScanId,
+          currentPath: state.currentPath,
+          vizMode: state.vizMode,
+          massScale: state.massScale,
+          gravityView: state.gravityView,
+          activeTab: state.activeTab,
+        }));
+      } catch (_e) {}
+    }
+    function loadUiSession() {
+      try {
+        const raw = sessionStorage.getItem(UI_STATE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_e) { return null; }
+    }
+
+    let _vizLoaderTimer = null;
+    function showVizLoader(title = 'Mapping gravitational mass...', sub = 'Loading disk observatory snapshot', delayMs = 0) {
+      if (_vizLoaderTimer) { clearTimeout(_vizLoaderTimer); _vizLoaderTimer = null; }
+      const reveal = () => {
+        const el = document.getElementById('vizLoader');
+        const t = document.getElementById('vizLoaderTitle');
+        const s = document.getElementById('vizLoaderSub');
+        if (t && title) t.textContent = title;
+        if (s && sub != null) s.textContent = sub;
+        if (el) el.classList.remove('hidden');
+      };
+      if (delayMs > 0) _vizLoaderTimer = setTimeout(reveal, delayMs);
+      else reveal();
+    }
+    function hideVizLoader() {
+      if (_vizLoaderTimer) { clearTimeout(_vizLoaderTimer); _vizLoaderTimer = null; }
+      const el = document.getElementById('vizLoader');
+      if (el) el.classList.add('hidden');
+    }
+
+    function showToast(htmlMsg, opts = {}) {
+      const el = document.getElementById('roshiToast');
+      if (!el) return;
+      if (state._toastTimer) clearTimeout(state._toastTimer);
+      el.className = `roshi-toast ${opts.tone || ''}`;
+      el.innerHTML = `<div style="flex:1;line-height:1.35;">${htmlMsg}</div>` +
+        (opts.actionLabel ? `<button type="button" class="btn btn-gold btn-sm" id="toastActionBtn">${escHtml(opts.actionLabel)}</button>` : '');
+      el.classList.remove('hidden');
+      if (opts.actionLabel && typeof opts.onAction === 'function') {
+        document.getElementById('toastActionBtn')?.addEventListener('click', () => {
+          el.classList.add('hidden');
+          opts.onAction();
+        });
+      }
+      state._toastTimer = setTimeout(() => { el.classList.add('hidden'); }, opts.durationMs || 3800);
+    }
+
+    function setConnectionStatus(mode, text) {
+      const badge = document.getElementById('connBadge');
+      if (!badge) return;
+      badge.className = mode === 'reconnecting'
+        ? 'badge warn conn-reconnecting'
+        : (mode === 'reconnected' ? 'badge ok' : 'badge ok');
+      badge.innerHTML = `<span class="conn-dot"></span>${escHtml(text)}`;
+    }
+
+    function markDisconnected() {
+      if (!state.serverOnline) return;
+      state.serverOnline = false;
+      setConnectionStatus('reconnecting', 'Reconnecting to MCP…');
+      if (state._reconnectTimer) return;
+      state._reconnectTimer = setInterval(async () => {
+        try {
+          const resp = await fetch('/api/v1/health', { cache: 'no-store' });
+          if (!resp.ok) return;
+          const h = await resp.json().catch(() => ({}));
+          if (h && h.status === 'ok') {
+            clearInterval(state._reconnectTimer);
+            state._reconnectTimer = null;
+            const prevBoot = state.serverBootId;
+            state.serverBootId = h.boot_id || state.serverBootId;
+            state.serverOnline = true;
+            setConnectionStatus('reconnected', 'Reconnected');
+            setTimeout(() => { if (state.serverOnline) setConnectionStatus('connected', 'Connected'); }, 3000);
+            showToast(
+              prevBoot && h.boot_id && prevBoot !== h.boot_id
+                ? '<strong>Reconnected to refreshed MCP daemon.</strong> Syncing live scans and checkpoints…'
+                : '<strong>Reconnected to Roshi Disk Space MCP.</strong> Synced live state.',
+              { tone: 'toast-ok', durationMs: 3600 }
+            );
+            await reconnectSync();
+          }
+        } catch (_e) {}
+      }, 1200);
+    }
+
+    async function reconnectSync() {
+      try {
+        await loadVolumes();
+        await loadScans(false);
+        if (state.activeScanId && !currentActiveScanId) {
+          await loadExplore(state.activeScanId, state.currentPath, true);
+        }
+      } catch (_e) {}
+    }
+
+    const fmtBytes = (b) => {
+      let n = Math.max(0, Number(b) || 0);
+      const units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
+      let i = 0;
+      while (n >= 1024 && i < units.length - 1) { n /= 1024; i++; }
+      return i === 0 ? `${Math.round(n)} B` : `${n.toFixed(n < 10 ? 2 : 1)} ${units[i]}`;
+    };
+
+    const escHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+    async function api(url, opts = {}) {
+      let resp;
+      try {
+        resp = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...opts });
+      } catch (netErr) {
+        markDisconnected();
+        throw netErr;
+      }
+      if (resp.status === 502 || resp.status === 503 || resp.status === 504) {
+        markDisconnected();
+        throw new Error(`Daemon temporarily unavailable (HTTP ${resp.status})`);
+      }
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(data.error || `HTTP ${resp.status}`);
+      if (!state.serverOnline) {
+        state.serverOnline = true;
+        if (state._reconnectTimer) { clearInterval(state._reconnectTimer); state._reconnectTimer = null; }
+        setConnectionStatus('connected', 'Connected');
+      }
+      return data;
+    }
+
+    // Tab switching
+    document.querySelectorAll('.tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const target = btn.dataset.tab;
+        state.activeTab = target;
+        saveUiSession();
+        ['explore', 'heavy', 'bloat', 'duplicates', 'connect'].forEach((t) => {
+          document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== target);
+        });
+        if (target === 'heavy') loadHeavyTab();
+        if (target === 'bloat') loadBloatTab();
+        if (target === 'connect') loadHostingTab();
+        if (target === 'explore') renderActiveViz();
+      });
+    });
+
+    // Viz switcher
+    document.querySelectorAll('.seg-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        document.querySelectorAll('.seg-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.vizMode = btn.dataset.viz;
+        saveUiSession();
+        document.getElementById('gravityCanvas').classList.toggle('hidden', state.vizMode !== 'gravity');
+        document.getElementById('gravityHud').classList.toggle('hidden', state.vizMode !== 'gravity');
+        document.getElementById('gravityHint').classList.toggle('hidden', state.vizMode !== 'gravity');
+        document.getElementById('treemapCanvas').classList.toggle('hidden', state.vizMode !== 'treemap');
+        document.getElementById('sunburstSvg').classList.toggle('hidden', state.vizMode !== 'sunburst');
+        if (state.vizMode === 'sunburst' && state.activeScanId) {
+          await loadSunburstTree();
+        }
+        renderActiveViz();
+      });
+    });
+
+    document.getElementById('scaleSelect').addEventListener('change', (e) => {
+      state.massScale = e.target.value;
+      saveUiSession();
+      renderActiveViz();
+    });
+
+    // Volumes
+    async function loadVolumes() {
+      const data = await api('/api/v1/volumes');
+      const grid = document.getElementById('volumesGrid');
+      if (data.default_path) {
+        state.defaultHomePath = data.default_path;
+        const inp = document.getElementById('scanPathInput');
+        if (inp && !inp.value.trim()) inp.value = data.default_path;
+      }
+      if (data.memory && data.memory.total_bytes) {
+        document.getElementById('ramBadge').textContent = `RAM ${data.memory.free_pct}% Free (${data.memory.available_gb} GB)`;
+      }
+      grid.innerHTML = (data.volumes || []).map((v) => {
+        const pct = Math.max(0, Math.min(100, Number(v.used_pct) || 0));
+        const fillColor = v.health === 'critical' ? '#f87171' : (v.health === 'warn' ? '#fbbf24' : 'linear-gradient(90deg, #38bdf8, #d4a853)');
+        const ringColor = v.health === 'critical' ? '#f87171' : (v.health === 'warn' ? '#fbbf24' : '#38bdf8');
+        const r = 17, circ = 2 * Math.PI * r;
+        const dash = ((pct / 100) * circ).toFixed(1);
+        const gap = (circ - Number(dash)).toFixed(1);
+        return `
+          <div class="vol-card ${v.health}">
+            <div class="vol-top">
+              <svg class="vol-platter" viewBox="0 0 44 44" aria-hidden="true">
+                <circle cx="22" cy="22" r="20" fill="#050b16" stroke="rgba(212,168,83,0.35)" stroke-width="1" />
+                <circle cx="22" cy="22" r="${r}" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="4" />
+                <circle cx="22" cy="22" r="${r}" fill="none" stroke="${ringColor}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${dash} ${gap}" transform="rotate(-90 22 22)" />
+                <circle cx="22" cy="22" r="6.5" fill="#030711" stroke="#d4a853" stroke-width="1.2" />
+                <circle cx="22" cy="22" r="2" fill="#f2cf83" />
+              </svg>
+              <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:0.32rem;">
+                <div class="vol-head">
+                  <span class="vol-title">${escHtml(v.label)} <span class="muted" style="font-weight:500;">(${escHtml(v.mount)})</span></span>
+                  <span class="badge ${v.health === 'critical' ? 'err' : (v.health === 'warn' ? 'warn' : 'ok')}">${v.used_pct}%</span>
+                </div>
+                <div class="vol-bar"><div class="vol-fill" style="width:${pct}%;background:${fillColor};"></div></div>
+              </div>
+            </div>
+            <div class="vol-meta">
+              <span>${escHtml(v.used_human)} used / ${escHtml(v.total_human)}</span>
+              <span><strong style="color:var(--green);">${escHtml(v.free_human)}</strong> free</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.15rem;">
+              <span class="muted" style="font-size:0.74rem;">${escHtml(v.fstype)} &bull; ${escHtml(v.drive_type)}</span>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="window.__quickScan('${escHtml(v.mount).replace(/\\/g, '\\\\')}')">Scan Drive</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    window.__quickScan = (path) => {
+      document.getElementById('scanPathInput').value = path;
+      startScan();
+    };
+
+    // Scans
+    async function loadScans(selectLatest = false) {
+      const data = await api('/api/v1/scans');
+      if (data.boot_id) {
+        if (state.serverBootId && state.serverBootId !== data.boot_id) {
+          showToast('<strong>Synced with refreshed MCP daemon.</strong>', { tone: 'toast-ok', durationMs: 2800 });
+        }
+        state.serverBootId = data.boot_id;
+      }
+      const sel = document.getElementById('scanSelect');
+      const active = data.active_scans || [];
+      const resumable = data.resumable_scans || [];
+      const recent = data.recent_scans || [];
+
+      if (active.length > 0) {
+        const a0 = active[0];
+        showScanProgress(a0);
+        if (!state.pollTimer || currentActiveScanId !== a0.scan_id) {
+          startPolling(a0.scan_id);
+        }
+        if (selectLatest || !state.activeScanId || state.activeScanId !== a0.scan_id) {
+          const sameRoot = state.currentPath &&
+            String(state.currentPath).toLowerCase().startsWith(String(a0.root_path || '').toLowerCase().replace(/[\\/]+$/, ''));
+          state.activeScanId = a0.scan_id;
+          if (!sameRoot) state.currentPath = a0.root_path || null;
+          saveUiSession();
+          await loadLiveExplore(a0.scan_id, sameRoot ? state.currentPath : null);
+        }
+      } else {
+        hideScanProgress();
+      }
+      renderResumableScans(resumable);
+
+      const completed = recent.filter((s) => s.status === 'completed');
+      sel.innerHTML = completed.length
+        ? completed.map((s) => `<option value="${escHtml(s.scan_id)}">${escHtml(s.root_path)} (${escHtml(s.total_human)})</option>`).join('')
+        : '<option value="">No completed scans yet</option>';
+
+      if (active.length === 0 && completed.length) {
+        const curExists = state.activeScanId && completed.some((s) => s.scan_id === state.activeScanId);
+        if (selectLatest || !curExists) {
+          const homeNorm = (state.defaultHomePath || '').toLowerCase().replace(/[\\/]+$/, '');
+          const homeMatch = homeNorm
+            ? completed.find((s) => String(s.root_path || '').toLowerCase().replace(/[\\/]+$/, '') === homeNorm)
+            : null;
+          const chosen = curExists ? completed.find((s) => s.scan_id === state.activeScanId) : (homeMatch || completed[0]);
+          state.activeScanId = chosen.scan_id;
+          sel.value = state.activeScanId;
+          saveUiSession();
+          await loadExplore(state.activeScanId, curExists ? state.currentPath : null);
+        } else {
+          sel.value = state.activeScanId;
+        }
+      } else if (state.activeScanId) {
+        sel.value = state.activeScanId;
+      }
+      if (active.length === 0 && completed.length === 0) {
+        hideVizLoader();
+      }
+    }
+
+    document.getElementById('scanSelect').addEventListener('change', async (e) => {
+      if (!e.target.value) return;
+      state.activeScanId = e.target.value;
+      state.currentPath = null;
+      await loadExplore(state.activeScanId, null);
+    });
+
+    async function startScan(overridePath) {
+      const inp = document.getElementById('scanPathInput');
+      const path = (typeof overridePath === 'string' ? overridePath : inp.value).trim() || state.defaultHomePath || '~';
+      if (inp) inp.value = path;
+      const resource_profile = document.getElementById('profileSelect').value;
+      const res = await api('/api/v1/scan', {
+        method: 'POST',
+        body: JSON.stringify({ path, resource_profile, wait: false }),
+      });
+      if (res.scan_id) {
+        // Jump straight to Gravity Well & Maps tab without blanking the canvas
+        document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === 'explore'));
+        ['explore', 'heavy', 'bloat', 'duplicates', 'connect'].forEach((t) => {
+          document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== 'explore');
+        });
+        const normTarget = String(res.root_path || path).toLowerCase().replace(/[\\/]+$/, '');
+        const normCur = state.exploreData && state.exploreData.current
+          ? String(state.exploreData.current.path || '').toLowerCase().replace(/[\\/]+$/, '')
+          : '';
+        if (normTarget && normTarget === normCur && state.gravityBodies.length) {
+          // Rescanning the currently visible folder: keep existing planets so they visibly shrink or grow live!
+          state.rescanBaseline = new Map(
+            state.gravityBodies.map((b) => [String(b.node.path || '').toLowerCase(), Number(b.node.size_bytes) || 0])
+          );
+        } else {
+          state.rescanBaseline = null;
+          state.gravityBodies = [];
+          showVizLoader(`Scanning ${res.root_path || path}...`, 'Listening for initial gravitational masses', 0);
+        }
+        state.activeScanId = res.scan_id;
+        state.currentPath = res.root_path || path;
+        document.getElementById('wellSummary').textContent = `Scanning ${state.currentPath}...`;
+        showScanProgress(res);
+        startPolling(res.scan_id);
+        setTimeout(() => loadLiveExplore(res.scan_id, null), 120);
+      }
+    }
+    document.getElementById('startScanBtn').addEventListener('click', () => startScan());
+    document.getElementById('homeScanBtn').addEventListener('click', () => startScan(state.defaultHomePath || '~'));
+    document.getElementById('refreshBtn').addEventListener('click', async () => {
+      await loadVolumes();
+      await loadScans(false);
+      if (state.activeScanId) await loadExplore(state.activeScanId, state.currentPath);
+    });
+
+    function renderResumableScans(list) {
+      const box = document.getElementById('resumableBanner');
+      const container = document.getElementById('resumableList');
+      if (!list || !list.length) {
+        box.classList.add('hidden');
+        container.innerHTML = '';
+        return;
+      }
+      box.classList.remove('hidden');
+      container.innerHTML = list.map((s) => {
+        const curP = s.resource_profile || 'balanced';
+        const expB = Number(s.expected_bytes) || ((s.volume_info && s.volume_info.used_bytes) || 0);
+        const expF = Number(s.expected_files) || 0;
+        const pct = s.progress_pct != null
+          ? Math.max(0, Math.min(99.9, Number(s.progress_pct)))
+          : (expB > 0
+            ? Math.min(99.9, ((s.bytes_scanned || 0) / expB) * 100)
+            : Math.min(99.9, ((s.dirs_scanned || 0) / Math.max(1, (s.dirs_scanned || 0) + (s.pending_dirs_count || 0))) * 100));
+        const pctLabel = expB > 0
+          ? `${escHtml(s.bytes_human || fmtBytes(s.bytes_scanned))} / ~${escHtml(s.expected_bytes_human || fmtBytes(expB))} (${pct.toFixed(1)}%)`
+          : `${escHtml(s.bytes_human || fmtBytes(s.bytes_scanned))} scanned (${pct.toFixed(1)}%)`;
+        const filesLabel = expF > 0
+          ? `${(s.files_scanned || 0).toLocaleString()} / ~${expF.toLocaleString()} files`
+          : `${(s.files_scanned || 0).toLocaleString()} files`;
+        return `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.65rem;flex-wrap:wrap;background:rgba(6,13,24,0.78);border:1px solid var(--border);border-radius:10px;padding:0.55rem 0.78rem;">
+          <div style="min-width:220px;flex:1;">
+            <div style="font-weight:700;color:var(--text);font-size:0.84rem;word-break:break-all;display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
+              <span>${escHtml(s.root_path)}</span>
+              <span class="badge warn">${escHtml(s.status)}</span>
+              <span class="badge gold">${pctLabel}</span>
+            </div>
+            <div class="scan-progress-track" style="height:6px;margin:0.32rem 0 0.22rem;">
+              <div class="scan-progress-fill" style="width:${pct.toFixed(1)}%;"></div>
+            </div>
+            <div class="muted" style="font-size:0.75rem;">
+              ${filesLabel} &middot; ${(s.dirs_scanned || 0).toLocaleString()} dirs done &middot; ${(s.pending_dirs_count || 0).toLocaleString()} folder(s) queued
+            </div>
+          </div>
+          <div style="display:flex;gap:0.4rem;align-items:center;flex-wrap:wrap;">
+            <select class="field" data-paused-profile="${escHtml(s.scan_id)}" style="padding:0.25rem 0.48rem;font-size:0.76rem;" aria-label="Speed for resumed scan">
+              <option value="gentle" ${curP === 'gentle' ? 'selected' : ''}>Gentle (25%)</option>
+              <option value="balanced" ${curP === 'balanced' ? 'selected' : ''}>Balanced</option>
+              <option value="max" ${curP === 'max' ? 'selected' : ''}>Max (80%)</option>
+            </select>
+            <button type="button" class="btn btn-gold btn-sm" data-resume-id="${escHtml(s.scan_id)}">▶ Resume Scan</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-discard-id="${escHtml(s.scan_id)}">Discard</button>
+          </div>
+        </div>`;
+      }).join('');
+
+      container.querySelectorAll('select[data-paused-profile]').forEach((sel) => {
+        sel.addEventListener('change', async () => {
+          const sid = sel.dataset.pausedProfile;
+          const profile = sel.value;
+          document.getElementById('profileSelect').value = profile;
+          try {
+            await api(`/api/v1/scans/${encodeURIComponent(sid)}/profile`, {
+              method: 'POST',
+              body: JSON.stringify({ resource_profile: profile }),
+            });
+          } catch (_err) {}
+        });
+      });
+
+      container.querySelectorAll('button[data-resume-id]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const sid = btn.dataset.resumeId;
+          const rowSel = container.querySelector(`select[data-paused-profile="${CSS.escape(sid)}"]`);
+          const profile = (rowSel && rowSel.value) || document.getElementById('profileSelect').value;
+          document.getElementById('profileSelect').value = profile;
+          btn.disabled = true;
+          const res = await api(`/api/v1/scans/${encodeURIComponent(sid)}/resume`, {
+            method: 'POST',
+            body: JSON.stringify({ resource_profile: profile, wait: false }),
+          });
+          if (res.scan_id) {
+            state.activeScanId = res.scan_id;
+            state.currentPath = null;
+            state.gravityBodies = [];
+            showScanProgress(res);
+            startPolling(res.scan_id);
+            setTimeout(() => loadLiveExplore(res.scan_id, null), 220);
+            await loadScans(false);
+          }
+        });
+      });
+      container.querySelectorAll('button[data-discard-id]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const sid = btn.dataset.discardId;
+          btn.disabled = true;
+          await api(`/api/v1/scans/${encodeURIComponent(sid)}/discard`, { method: 'POST', body: '{}' });
+          await loadScans(false);
+        });
+      });
+    }
+
+    let currentActiveScanId = null;
+    function showScanProgress(s) {
+      currentActiveScanId = s.scan_id;
+      const b = document.getElementById('scanProgressBanner');
+      b.classList.remove('hidden');
+      const scannedStr = s.bytes_human || fmtBytes(s.bytes_scanned);
+      const isFinalizing = s.status === 'finalizing';
+      const expBytes = Number(s.expected_bytes) || 0;
+      const expBytesHuman = s.expected_bytes_human || (expBytes > 0 ? fmtBytes(expBytes) : '');
+      const expFiles = Number(s.expected_files) || 0;
+
+      let pct = s.progress_pct != null ? Math.max(0, Math.min(100, Number(s.progress_pct))) : 0;
+      let volText = `${scannedStr} scanned`;
+      let volTitle = '';
+      if (isFinalizing) {
+        const fPct = s.finalize_pct != null ? Number(s.finalize_pct) : pct;
+        pct = Math.max(5, Math.min(100, fPct));
+        const phaseTxt = s.finalize_phase === 'save_dirs' && s.finalize_total > 0
+          ? `saving ${Number(s.finalize_done || 0).toLocaleString()} / ${Number(s.finalize_total).toLocaleString()} folders (${pct.toFixed(0)}%)`
+          : (s.finalize_phase === 'flush_nodes' && s.finalize_total > 0
+            ? `writing ${Number(s.finalize_done || 0).toLocaleString()} / ${Number(s.finalize_total).toLocaleString()} nodes (${pct.toFixed(0)}%)`
+            : `finalizing rollups (${pct.toFixed(0)}%)`);
+        volText = `${scannedStr} · ${phaseTxt}`;
+      } else if (expBytes > 0) {
+        const adj = s.base_adjusted ? '↑' : '';
+        volText = `${scannedStr} / ~${expBytesHuman}${adj} (${pct.toFixed(1)}%)`;
+        if (s.is_volume_root && s.volume_used_bytes > 0 && Math.abs(s.volume_used_bytes - expBytes) > 512 * 1024 * 1024) {
+          volTitle = `Accessible target ~${expBytesHuman} · OS drive used: ${s.volume_used_human || fmtBytes(s.volume_used_bytes)} (difference is system/inaccessible metadata)`;
+        }
+      } else if (s.dirs_progress_pct != null) {
+        pct = Math.max(0, Math.min(100, Number(s.dirs_progress_pct)));
+        volText = `${scannedStr} scanned (${pct.toFixed(1)}%)`;
+      }
+
+      document.getElementById('progHeadline').textContent = isFinalizing
+        ? `Finalizing ${s.root_path || ''} snapshot...`
+        : `Scanning ${s.root_path || ''}...`;
+      const volEl = document.getElementById('progVolumeMetric');
+      volEl.textContent = volText;
+      volEl.title = volTitle;
+      const fill = document.getElementById('progBarFill');
+      const role = document.getElementById('progBarRole');
+      if (fill) fill.style.width = `${Math.max(1.5, pct).toFixed(1)}%`;
+      if (role) role.setAttribute('aria-valuenow', String(Math.round(pct)));
+      const pauseBtn = document.getElementById('pauseScanBtn');
+      const cancelBtn = document.getElementById('cancelScanBtn');
+      const liveSelEl = document.getElementById('liveProfileSelect');
+      if (pauseBtn) {
+        pauseBtn.disabled = isFinalizing || state._pausingScanId === s.scan_id;
+        pauseBtn.textContent = state._pausingScanId === s.scan_id ? 'Pausing…' : '⏸ Pause';
+      }
+      if (cancelBtn) {
+        cancelBtn.disabled = isFinalizing || state._cancellingScanId === s.scan_id;
+        cancelBtn.textContent = state._cancellingScanId === s.scan_id ? 'Cancelling…' : 'Cancel';
+      }
+      if (liveSelEl) liveSelEl.disabled = isFinalizing;
+
+      const filesDone = Number(s.files_scanned || 0);
+      const filesPart = (!isFinalizing && expFiles > 0)
+        ? `${filesDone.toLocaleString()} / ~${expFiles.toLocaleString()} files`
+        : `${filesDone.toLocaleString()} files`;
+      const ratePart = isFinalizing
+        ? ` · walked at ${Number(s.avg_files_per_second || s.files_per_second || 0).toLocaleString()}/s · ${s.avg_bytes_per_second_human || s.bytes_per_second_human || ''}`
+        : ` · ${Number(s.files_per_second || 0).toLocaleString()}/s${s.bytes_per_second_human ? ` · ${s.bytes_per_second_human}` : ''}`;
+      const rem = (!isFinalizing && s.pending_dirs_count != null) ? ` · ${Number(s.pending_dirs_count).toLocaleString()} queued` : '';
+      const workers = s.budget && s.budget.worker_threads ? ` · ${s.resource_profile || 'balanced'} (${s.budget.worker_threads}w)` : '';
+      document.getElementById('progStats').textContent = `${filesPart}${ratePart}${rem}${workers}`;
+      document.getElementById('progCheckpoint').textContent = s.checkpoint_count ? `Saved #${s.checkpoint_count} · safe to close` : 'SQLite checkpointing';
+      document.getElementById('progPath').textContent = s.current_path || s.root_path || '';
+      if (s.resource_profile) {
+        const liveSel = document.getElementById('liveProfileSelect');
+        const mainSel = document.getElementById('profileSelect');
+        if (liveSel && liveSel.value !== s.resource_profile) liveSel.value = s.resource_profile;
+        if (mainSel && mainSel.value !== s.resource_profile) mainSel.value = s.resource_profile;
+      }
+    }
+    function hideScanProgress() {
+      currentActiveScanId = null;
+      state._pausingScanId = null;
+      state._cancellingScanId = null;
+      document.getElementById('scanProgressBanner').classList.add('hidden');
+    }
+
+    async function applySpeedProfileChange(newProfile) {
+      const liveSel = document.getElementById('liveProfileSelect');
+      const mainSel = document.getElementById('profileSelect');
+      if (liveSel) liveSel.value = newProfile;
+      if (mainSel) mainSel.value = newProfile;
+      if (currentActiveScanId) {
+        try {
+          const res = await api(`/api/v1/scans/${encodeURIComponent(currentActiveScanId)}/profile`, {
+            method: 'POST',
+            body: JSON.stringify({ resource_profile: newProfile }),
+          });
+          if (res && res.budget) {
+            const st = await api(`/api/v1/scans/${encodeURIComponent(currentActiveScanId)}`);
+            if (st && st.status === 'running') showScanProgress(st);
+          }
+        } catch (_err) {}
+      }
+    }
+    document.getElementById('liveProfileSelect').addEventListener('change', (e) => applySpeedProfileChange(e.target.value));
+    document.getElementById('profileSelect').addEventListener('change', (e) => applySpeedProfileChange(e.target.value));
+
+    document.getElementById('pauseScanBtn').addEventListener('click', async () => {
+      if (!currentActiveScanId) return;
+      const btn = document.getElementById('pauseScanBtn');
+      state._pausingScanId = currentActiveScanId;
+      btn.disabled = true;
+      btn.textContent = 'Pausing…';
+      document.getElementById('progHeadline').textContent = 'Pausing & saving checkpoint...';
+      try {
+        await api(`/api/v1/scans/${encodeURIComponent(currentActiveScanId)}/pause`, { method: 'POST', body: '{}' });
+      } catch (_err) {
+        state._pausingScanId = null;
+        btn.disabled = false;
+        btn.textContent = '⏸ Pause';
+      }
+    });
+    document.getElementById('cancelScanBtn').addEventListener('click', async () => {
+      if (!currentActiveScanId) return;
+      const btn = document.getElementById('cancelScanBtn');
+      state._cancellingScanId = currentActiveScanId;
+      btn.disabled = true;
+      btn.textContent = 'Cancelling…';
+      try {
+        await api(`/api/v1/scans/${encodeURIComponent(currentActiveScanId)}/cancel`, { method: 'POST', body: '{}' });
+      } catch (_err) {
+        state._cancellingScanId = null;
+        btn.disabled = false;
+        btn.textContent = 'Cancel';
+      }
+    });
+
+    let lastLiveRefreshMs = 0;
+    let liveExploreInFlight = false;
+    async function loadLiveExplore(scanId, path) {
+      if (!scanId || liveExploreInFlight) return;
+      liveExploreInFlight = true;
+      try {
+        const q = path ? `?path=${encodeURIComponent(path)}` : '';
+        const exp = await api(`/api/v1/scans/${encodeURIComponent(scanId)}/explore${q}`);
+        if (!exp || exp.error || !exp.current) return;
+        const incomingChildren = exp.children || [];
+        const sameFolder = state.exploreData && state.exploreData.current &&
+          String(state.exploreData.current.path || '').toLowerCase() === String(exp.current.path || '').toLowerCase();
+        // Never wipe out existing visible planets if a transient poll returns 0 children
+        if (incomingChildren.length === 0 && sameFolder && state.gravityBodies.length > 0) {
+          return;
+        }
+        state.exploreData = exp;
+        state.currentPath = exp.current.path;
+        renderBreadcrumbs(exp.ancestors || []);
+        renderCategoryDonut(exp.categories || [], exp.current.size_bytes);
+        renderDirTable(incomingChildren);
+        document.getElementById('wellSummary').textContent =
+          `${exp.current.size_human} · ${exp.current.file_count.toLocaleString()} files · ${exp.current.dir_count.toLocaleString()} folders${exp.live ? ' · LIVE' : ''}`;
+        if (state.vizMode === 'gravity') {
+          renderGravityWell(sameFolder);
+        } else if (state.vizMode === 'treemap') {
+          renderTreemap();
+        }
+        if (incomingChildren.length > 0 || !exp.live) hideVizLoader();
+      } catch (_err) {
+      } finally {
+        liveExploreInFlight = false;
+      }
+    }
+
+    function startPolling(scanId) {
+      if (state.pollTimer) clearInterval(state.pollTimer);
+      state.pollTimer = setInterval(async () => {
+        try {
+          const s = await api(`/api/v1/scans/${encodeURIComponent(scanId)}`);
+          if (s.status === 'running' || s.status === 'finalizing') {
+            showScanProgress(s);
+            const now = Date.now();
+            if (s.status === 'running' && state.activeScanId === scanId && !state._dragBody && (now - lastLiveRefreshMs) >= 550) {
+              lastLiveRefreshMs = now;
+              loadLiveExplore(scanId, state.currentPath);
+            }
+          } else {
+            clearInterval(state.pollTimer);
+            state.pollTimer = null;
+            hideScanProgress();
+            await loadScans(true);
+            if (s.status === 'completed') {
+              state.rescanBaseline = null;
+              state.activeScanId = scanId;
+              document.getElementById('scanSelect').value = scanId;
+              await loadExplore(scanId, state.currentPath, true);
+            }
+          }
+        } catch (_e) {}
+      }, 650);
+    }
+
+    // Explore & Charts
+    async function loadExplore(scanId, path, smoothMorph = false) {
+      if (!scanId) return;
+      const isInitialEmpty = !state.exploreData || !state.gravityBodies.length;
+      showVizLoader(
+        path ? `Loading ${path}...` : 'Mapping gravitational mass...',
+        'Reading indexed SQLite snapshot',
+        isInitialEmpty ? 0 : 110
+      );
+      try {
+        const q = path ? `?path=${encodeURIComponent(path)}` : '';
+        const exp = await api(`/api/v1/scans/${encodeURIComponent(scanId)}/explore${q}`);
+        if (exp.error) return;
+        let heavy = { age_histogram: [] };
+        if (!exp.live) {
+          heavy = await api(`/api/v1/scans/${encodeURIComponent(scanId)}/heavy${q}`).catch(() => ({ age_histogram: [] }));
+        }
+        const sameFolder = smoothMorph && state.exploreData && state.exploreData.current && state.exploreData.current.path === exp.current.path;
+        state.exploreData = exp;
+        state.heavyData = heavy;
+        state.currentPath = exp.current.path;
+        saveUiSession();
+        document.getElementById('scanPathInput').value = exp.current.path;
+
+        renderBreadcrumbs(exp.ancestors || []);
+        renderCategoryDonut(exp.categories || [], exp.current.size_bytes);
+        if (heavy.age_histogram && heavy.age_histogram.length) renderAgeHistogram(heavy.age_histogram);
+        renderDirTable(exp.children || []);
+        document.getElementById('wellSummary').textContent =
+          `${exp.current.size_human} · ${exp.current.file_count.toLocaleString()} files · ${exp.current.dir_count.toLocaleString()} folders${exp.live ? ' · LIVE' : ''}`;
+
+        if (state.vizMode === 'sunburst' && !exp.live) await loadSunburstTree();
+        if (state.vizMode === 'gravity') renderGravityWell(sameFolder);
+        else renderActiveViz();
+      } finally {
+        hideVizLoader();
+      }
+    }
+
+    async function loadSunburstTree() {
+      if (!state.activeScanId) return;
+      showVizLoader('Building radial sunburst...', state.currentPath || 'Aggregating directory rings', 90);
+      try {
+        const q = state.currentPath ? `?path=${encodeURIComponent(state.currentPath)}&max_depth=3` : '?max_depth=3';
+        state.treeData = await api(`/api/v1/scans/${encodeURIComponent(state.activeScanId)}/tree${q}`);
+      } finally {
+        hideVizLoader();
+      }
+    }
+
+    function renderBreadcrumbs(ancestors) {
+      const box = document.getElementById('breadcrumbs');
+      const upBtn = document.getElementById('upLevelBtn');
+      upBtn.disabled = ancestors.length <= 1;
+      upBtn.onclick = () => {
+        if (ancestors.length > 1) loadExplore(state.activeScanId, ancestors[ancestors.length - 2].path);
+      };
+      box.innerHTML = ancestors.map((a, idx) => {
+        const isLast = idx === ancestors.length - 1;
+        return `${idx > 0 ? '<span class="muted">›</span>' : ''}<button type="button" class="crumb ${isLast ? 'current' : ''}" data-idx="${idx}">${escHtml(a.name)} <span class="muted" style="font-weight:500;">(${escHtml(a.size_human)})</span></button>`;
+      }).join('');
+      box.querySelectorAll('.crumb').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const a = ancestors[Number(btn.dataset.idx)];
+          if (a) loadExplore(state.activeScanId, a.path);
+        });
+      });
+    }
+
+    // =========================================================================
+    // SIGNATURE VISUALIZATION #1: TRUE 3D SPACETIME GRAVITY WELL + WELL DEPTH
+    // - 3D perspective warped rubber-sheet fabric plunging in Z under every mass
+    // - Drag any folder/file planet to poke around & warp spacetime live!
+    // - Drag empty space to orbit & tilt camera; scroll to zoom; 0% CPU at rest
+    // - Instant presets: 3D Fabric | Well Depth (side profile) | Top-Down
+    // =========================================================================
+    function scaledMass(bytes) {
+      const b = Math.max(1, Number(bytes) || 1);
+      if (state.massScale === 'log') return Math.log10(b + 10);
+      if (state.massScale === 'linear') return b;
+      return Math.sqrt(b);
+    }
+
+    function renderActiveViz() {
+      if (state.animRaf) { cancelAnimationFrame(state.animRaf); state.animRaf = null; }
+      if (!state.exploreData) return;
+      if (state.vizMode === 'gravity') renderGravityWell();
+      else if (state.vizMode === 'treemap') renderTreemap();
+      else renderSunburst();
+    }
+
+    function depthRgb(t) {
+      // Smooth astrophysics depth gradient: sky-cyan (flat) -> electric indigo -> violet -> warm gold (deepest well)
+      const c = Math.max(0, Math.min(1, t));
+      if (c < 0.35) {
+        const u = c / 0.35;
+        return [
+          Math.round(56 + (110 - 56) * u),
+          Math.round(189 + (165 - 189) * u),
+          Math.round(248 + (252 - 248) * u),
+        ];
+      }
+      if (c < 0.72) {
+        const u = (c - 0.35) / 0.37;
+        return [
+          Math.round(110 + (196 - 110) * u),
+          Math.round(165 + (118 - 165) * u),
+          Math.round(252 + (235 - 252) * u),
+        ];
+      }
+      const u = (c - 0.72) / 0.28;
+      return [
+        Math.round(196 + (242 - 196) * u),
+        Math.round(118 + (207 - 118) * u),
+        Math.round(235 + (131 - 235) * u),
+      ];
+    }
+
+    function renderGravityWell(preserveLayout = false) {
+      if (state.animRaf) { cancelAnimationFrame(state.animRaf); state.animRaf = null; }
+      const canvas = document.getElementById('gravityCanvas');
+      const wrap = document.getElementById('vizContainer');
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const W = wrap.clientWidth || 800;
+      const H = wrap.clientHeight || 560;
+      const targetW = Math.round(W * dpr);
+      const targetH = Math.round(H * dpr);
+      // Only resize backing buffer when dimensions actually change (avoids black canvas flicker!)
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const isLive = !!state.exploreData.live;
+      const rawChildren = state.exploreData.children || [];
+      const children = (isLive ? rawChildren : rawChildren.filter((c) => c.size_bytes > 0)).slice(0, 32);
+
+      // During a rescan, hold each still-scanning folder at its previous baseline size until it finishes,
+      // then smoothly shrink (or grow) its planet & relax its gravity well as soon as it finishes!
+      const effectiveSizes = children.map((c) => {
+        const curSz = Math.max(0, Number(c.size_bytes) || 0);
+        if (isLive && state.rescanBaseline && c.scanning) {
+          const prevSz = state.rescanBaseline.get(String(c.path || '').toLowerCase());
+          if (prevSz != null) return Math.max(curSz, prevSz);
+        }
+        return curSz;
+      });
+      const masses = effectiveSizes.map((sz) => scaledMass(Math.max(1, sz)));
+      const maxM = Math.max(...masses, 1);
+
+      // Build or smoothly live-update 3D world-space mass bodies (preserving positions while growing/shrinking!)
+      const prevByPath = new Map((preserveLayout ? state.gravityBodies : []).map((b) => [b.node.path, b]));
+      const goldenAngle = 2.399963229728653;
+      let needsMorph = false;
+      const bodies = children.map((c, idx) => {
+        const norm = Math.max(0.03, masses[idx] / maxM);
+        const targetWr = 0.030 + 0.102 * Math.pow(norm, 0.62); // world sphere radius
+        const targetWd = 0.075 + 0.78 * Math.pow(norm, 0.80);  // world gravity-well depth
+        const targetWs = targetWr * 1.18 + 0.055;              // world funnel throat width
+        const prev = prevByPath.get(c.path);
+        if (prev) {
+          prev.node = c;
+          prev.norm = norm;
+          prev.color = (CAT_META[c.category] || CAT_META.other).color;
+          if (Math.abs(prev.wr - targetWr) > 0.002 || Math.abs(prev.wd - targetWd) > 0.006) {
+            prev._startWr = prev.wr;
+            prev._startWd = prev.wd;
+            prev._startWs = prev.ws;
+            prev._targetWr = targetWr;
+            prev._targetWd = targetWd;
+            prev._targetWs = targetWs;
+            needsMorph = true;
+          } else {
+            prev.wr = targetWr;
+            prev.wd = targetWd;
+            prev.ws = targetWs;
+          }
+          return prev;
+        }
+        const dist = idx === 0 && !prevByPath.size ? 0.02 : Math.min(0.92, 0.24 + Math.sqrt(idx + prevByPath.size * 0.25) * 0.175);
+        const ang = idx * goldenAngle + 0.4;
+        const bornSmall = preserveLayout && prevByPath.size > 0;
+        if (bornSmall) needsMorph = true;
+        return {
+          node: c,
+          norm,
+          wr: bornSmall ? 0.016 : targetWr,
+          wd: bornSmall ? 0.03 : targetWd,
+          ws: bornSmall ? 0.05 : targetWs,
+          _startWr: bornSmall ? 0.016 : targetWr,
+          _startWd: bornSmall ? 0.03 : targetWd,
+          _startWs: bornSmall ? 0.05 : targetWs,
+          _targetWr: targetWr,
+          _targetWd: targetWd,
+          _targetWs: targetWs,
+          wx: Math.cos(ang) * dist,
+          wy: Math.sin(ang) * dist * 0.86,
+          homeX: Math.cos(ang) * dist,
+          homeY: Math.sin(ang) * dist * 0.86,
+          vx: 0,
+          vy: 0,
+          wz: 0,
+          x: W * 0.5,
+          y: H * 0.5,
+          r: 16,
+          camDepth: 4,
+          rimX: W * 0.5,
+          rimY: H * 0.5,
+          color: (CAT_META[c.category] || CAT_META.other).color,
+          _isNew: true,
+        };
+      });
+
+      // Full layout separation on initial load; on live growth only gently separate brand-new orbs so existing planets grow smoothly in place!
+      if (!preserveLayout || prevByPath.size === 0) {
+        for (let iter = 0; iter < 55; iter++) {
+          for (let i = 0; i < bodies.length; i++) {
+            const a = bodies[i];
+            const pull = 0.012 + a.norm * 0.024;
+            a.wx -= a.wx * pull;
+            a.wy -= a.wy * pull;
+            for (let j = i + 1; j < bodies.length; j++) {
+              const b = bodies[j];
+              const dx = b.wx - a.wx;
+              const dy = b.wy - a.wy;
+              const d = Math.hypot(dx, dy) || 0.001;
+              const minD = (a.wr + b.wr) * 1.95 + 0.09;
+              if (d < minD) {
+                const push = (minD - d) * 0.34;
+                const nx = dx / d, ny = dy / d;
+                const tot = a.norm + b.norm;
+                a.wx -= nx * push * (b.norm / tot);
+                a.wy -= ny * push * (b.norm / tot);
+                b.wx += nx * push * (a.norm / tot);
+                b.wy += ny * push * (a.norm / tot);
+              }
+            }
+          }
+          for (const b of bodies) {
+            b.wx = Math.max(-1.02, Math.min(1.02, b.wx));
+            b.wy = Math.max(-0.84, Math.min(0.84, b.wy));
+          }
+        }
+        for (const b of bodies) {
+          b.homeX = b.wx;
+          b.homeY = b.wy;
+          b.vx = 0;
+          b.vy = 0;
+        }
+      } else {
+        for (const nb of bodies) {
+          if (!nb._isNew) continue;
+          delete nb._isNew;
+          for (let iter = 0; iter < 16; iter++) {
+            for (const other of bodies) {
+              if (other === nb) continue;
+              const dx = nb.wx - other.wx;
+              const dy = nb.wy - other.wy;
+              const d = Math.hypot(dx, dy) || 0.001;
+              const minD = (nb.wr + other.wr) * 1.85 + 0.08;
+              if (d < minD) {
+                nb.wx += (dx / d) * (minD - d) * 0.6;
+                nb.wy += (dy / d) * (minD - d) * 0.6;
+              }
+            }
+            nb.wx = Math.max(-1.02, Math.min(1.02, nb.wx));
+            nb.wy = Math.max(-0.84, Math.min(0.84, nb.wy));
+          }
+          nb.homeX = nb.wx;
+          nb.homeY = nb.wy;
+          nb.vx = 0;
+          nb.vy = 0;
+        }
+      }
+      state.gravityBodies = bodies;
+
+      // Deterministic starfield backdrop
+      const stars = [];
+      let seed = 42197;
+      const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+      for (let i = 0; i < 82; i++) {
+        stars.push({
+          x: rand() * W,
+          y: rand() * H,
+          r: 0.55 + rand() * 1.15,
+          a: 0.14 + rand() * 0.45,
+          tint: i % 5 === 0 ? '#f2cf83' : (i % 3 === 0 ? '#7dd3fc' : '#eef4fb'),
+        });
+      }
+
+      const HALF_X = 1.38;
+      const HALF_Y = 1.16;
+      const COLS = 38;
+      const ROWS = 32;
+
+      // Well depth scale is fixed strictly by the heaviest item's mass
+      const fixedMaxDepth = Math.max(0.25, ...bodies.map((b) => (b._targetWd != null ? b._targetWd : b.wd)));
+      const maxCombinedDepth = fixedMaxDepth * 1.42;
+
+      function sampleField(x, y, excludeBody = null) {
+        // Only taper cleanly in the outer border frame outside the playable planet zone
+        const fx = Math.max(0, (Math.abs(x) - 1.08) / (HALF_X - 1.08));
+        const fy = Math.max(0, (Math.abs(y) - 0.88) / (HALF_Y - 0.88));
+        const borderT = Math.min(1, Math.max(fx, fy));
+        const edge = 1 - 0.88 * borderT * borderT;
+
+        // Coupled rubber-sheet superposition: wells smoothly deepen & curve together when planets approach
+        let maxPot = 0;
+        let sumPot = 0;
+        let dx = 0;
+        let dy = 0;
+        let slopeX = 0;
+        let slopeY = 0;
+        const limit = Math.min(26, bodies.length);
+        for (let k = 0; k < limit; k++) {
+          const b = bodies[k];
+          if (b === excludeBody) continue;
+          const vx = b.wx - x;
+          const vy = b.wy - y;
+          const r2 = vx * vx + vy * vy;
+          const invS2 = 1 / (b.ws * b.ws);
+          const u = r2 * invS2;
+          // Plummer / Newtonian funnel potential (wide gentle rim, steep deep throat)
+          const denom = Math.pow(u + 1, 0.92);
+          const pot = b.wd / denom;
+          sumPot += pot;
+          if (pot > maxPot) maxPot = pot;
+          // Downhill slope vector pointing toward this planet's gravity well
+          const gradScale = (1.84 * pot * invS2) / (u + 1);
+          slopeX += vx * gradScale;
+          slopeY += vy * gradScale;
+          // Subtle horizontal rubber-sheet stretching inward toward deep wells
+          const pinch = (pot * 0.14) / (1 + u * 1.1);
+          dx += vx * pinch;
+          dy += vy * pinch;
+        }
+        const combinedPot = Math.min(maxCombinedDepth, maxPot + Math.max(0, sumPot - maxPot) * 0.58);
+        return {
+          x: x + dx * edge,
+          y: y + dy * edge,
+          z: -combinedPot * edge,
+          slopeX: slopeX * edge,
+          slopeY: slopeY * edge,
+        };
+      }
+
+      let meshVerts = [];
+      const maxAbsZ = fixedMaxDepth;
+
+      function stepGridPhysics(activeDrag = null) {
+        let maxSpeed = 0;
+        const limit = Math.min(26, bodies.length);
+        for (let i = 0; i < limit; i++) {
+          const b = bodies[i];
+          if (b.homeX == null) { b.homeX = b.wx; b.homeY = b.wy; }
+          if (b.vx == null) { b.vx = 0; b.vy = 0; }
+          if (b === activeDrag) {
+            b.homeX = b.wx;
+            b.homeY = b.wy;
+            b.vx = 0;
+            b.vy = 0;
+            continue;
+          }
+          // Sample spacetime fabric slope created by all OTHER planets at b's position
+          const ext = sampleField(b.wx, b.wy, b);
+          // Lighter planets roll more noticeably down a heavy neighbor's warped spacetime slope
+          const mobility = 1 / (0.45 + b.norm * 1.55);
+          const pullScale = 0.011 * mobility;
+          const maxPull = 0.036;
+          const fx = Math.max(-maxPull, Math.min(maxPull, ext.slopeX * pullScale));
+          const fy = Math.max(-maxPull, Math.min(maxPull, ext.slopeY * pullScale));
+          // Gentle rubber-sheet restoring anchor so planets relax smoothly when heavy neighbor leaves
+          const rx = (b.homeX - b.wx) * 0.048;
+          const ry = (b.homeY - b.wy) * 0.048;
+          b.vx = (b.vx + fx + rx) * 0.76;
+          b.vy = (b.vy + fy + ry) * 0.76;
+          b.wx += b.vx;
+          b.wy += b.vy;
+        }
+
+        // Soft sphere-to-sphere collision so planets roll around each other's funnel rims without overlapping
+        for (let i = 0; i < limit; i++) {
+          const a = bodies[i];
+          for (let j = i + 1; j < limit; j++) {
+            const b = bodies[j];
+            const dx = b.wx - a.wx;
+            const dy = b.wy - a.wy;
+            const d = Math.hypot(dx, dy) || 0.0005;
+            const minD = (a.wr + b.wr) * 1.55 + 0.03;
+            if (d < minD) {
+              const overlap = (minD - d) * 0.45;
+              const nx = dx / d, ny = dy / d;
+              if (a === activeDrag) {
+                b.wx += nx * overlap * 1.35;
+                b.wy += ny * overlap * 1.35;
+                b.vx += nx * overlap * 0.35;
+                b.vy += ny * overlap * 0.35;
+              } else if (b === activeDrag) {
+                a.wx -= nx * overlap * 1.35;
+                a.wy -= ny * overlap * 1.35;
+                a.vx -= nx * overlap * 0.35;
+                a.vy -= ny * overlap * 0.35;
+              } else {
+                const tot = a.norm + b.norm;
+                a.wx -= nx * overlap * (b.norm / tot);
+                a.wy -= ny * overlap * (b.norm / tot);
+                b.wx += nx * overlap * (a.norm / tot);
+                b.wy += ny * overlap * (a.norm / tot);
+              }
+            }
+          }
+        }
+
+        for (let i = 0; i < limit; i++) {
+          const b = bodies[i];
+          if (b === activeDrag) continue;
+          b.wx = Math.max(-1.08, Math.min(1.08, b.wx));
+          b.wy = Math.max(-0.88, Math.min(0.88, b.wy));
+          const spd = Math.hypot(b.vx || 0, b.vy || 0);
+          if (spd > maxSpeed) maxSpeed = spd;
+        }
+        return maxSpeed;
+      }
+
+      function recomputeMesh() {
+        meshVerts = [];
+        for (let r = 0; r <= ROWS; r++) {
+          const row = [];
+          const gy = -HALF_Y + (r / ROWS) * (HALF_Y * 2);
+          for (let c = 0; c <= COLS; c++) {
+            const gx = -HALF_X + (c / COLS) * (HALF_X * 2);
+            row.push(sampleField(gx, gy));
+          }
+          meshVerts.push(row);
+        }
+        // Every planet rests directly on the coupled warped spacetime grid:
+        // its own mass well (-b.wd) PLUS the grid depression caused by neighboring planets underneath it!
+        for (const b of bodies) {
+          const ext = sampleField(b.wx, b.wy, b);
+          const coupledZ = Math.max(-maxCombinedDepth, -b.wd + ext.z * 0.85);
+          b.wellZ = coupledZ;
+          b.wz = coupledZ + b.wr * 0.58;
+        }
+      }
+      recomputeMesh();
+
+      function project3D(wx, wy, wz) {
+        const { yaw, pitch, zoom } = state.cam;
+        const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+        const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+        const rx = wx * cosY - wy * sinY;
+        const ry = wx * sinY + wy * cosY;
+        // Negative wz (deep well) increases ty -> plunges DOWNWARD on screen
+        const ty = ry * sinP - wz * cosP;
+        const camDist = 3.65;
+        const camDepth = Math.max(0.45, camDist - (ry * cosP + wz * sinP));
+        const fov = Math.min(W, H) * 1.18 * zoom;
+        const persp = fov / camDepth;
+        const cx = W * 0.5;
+        const cy = H * (state.cam.pitch < 0.35 ? 0.36 : 0.44);
+        return {
+          sx: cx + rx * persp,
+          sy: cy + ty * persp,
+          persp,
+          camDepth,
+        };
+      }
+
+      function drawStars() {
+        ctx.save();
+        for (const s of stars) {
+          ctx.globalAlpha = s.a;
+          ctx.fillStyle = s.tint;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawOrbBody(b, isHovered, isSelected, isStaged, isDragged) {
+        const r = b.r;
+        // Back half of tilted golden orbital ring for drillable folders
+        if (b.node.is_dir && r >= 10) {
+          ctx.save();
+          ctx.translate(b.x, b.y);
+          ctx.rotate(-0.26);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, r * 1.46, r * 0.38, 0, Math.PI, Math.PI * 2);
+          ctx.strokeStyle = isStaged ? 'rgba(248,113,113,0.78)' : 'rgba(242,207,131,0.58)';
+          ctx.lineWidth = isHovered || isSelected || isDragged ? 2.4 : 1.4;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Gravitational halo
+        const halo = ctx.createRadialGradient(b.x, b.y, r * 0.15, b.x, b.y, r * 1.9);
+        halo.addColorStop(0, b.color + (isHovered || isDragged ? '77' : '4a'));
+        halo.addColorStop(1, b.color + '00');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, r * 1.9, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 3D lit sphere gradient
+        const grad = ctx.createRadialGradient(b.x - r * 0.32, b.y - r * 0.34, r * 0.08, b.x, b.y, r);
+        grad.addColorStop(0, '#ffffffcc');
+        grad.addColorStop(0.24, b.color + 'ee');
+        grad.addColorStop(0.76, '#0b182cf4');
+        grad.addColorStop(1, '#030812ff');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Rim stroke
+        ctx.save();
+        if (!b.node.is_dir) ctx.setLineDash([4, 3]);
+        ctx.lineWidth = isHovered || isSelected || isDragged ? 2.8 : (b.node.is_dir ? 1.9 : 1.25);
+        ctx.strokeStyle = isStaged ? '#f87171' : (isHovered || isSelected || isDragged ? '#ffffff' : (b.node.is_dir ? '#f2cf83' : b.color));
+        ctx.stroke();
+        ctx.restore();
+
+        // Crisp luminous target halo when selected from chart or Directory Contents table
+        if (isSelected) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, r + 6, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(242, 207, 131, 0.95)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 4]);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Front half of tilted golden orbital ring for drillable folders
+        if (b.node.is_dir && r >= 10) {
+          ctx.save();
+          ctx.translate(b.x, b.y);
+          ctx.rotate(-0.26);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, r * 1.46, r * 0.38, 0, 0, Math.PI);
+          ctx.strokeStyle = isStaged ? 'rgba(248,113,113,0.92)' : 'rgba(242,207,131,0.9)';
+          ctx.lineWidth = isHovered || isSelected || isDragged ? 2.5 : 1.6;
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      function drawPillLabel(text, sub, lx, ly, highlight, placedRects) {
+        ctx.save();
+        ctx.font = '700 11px Inter, system-ui, sans-serif';
+        const w1 = ctx.measureText(text).width;
+        ctx.font = '600 10px Inter, system-ui, sans-serif';
+        const w2 = ctx.measureText(sub).width;
+        const padX = 7;
+        const bw = Math.max(w1, w2) + padX * 2;
+        const bh = 28;
+        let rx = Math.max(8, Math.min(W - bw - 8, lx - bw * 0.5));
+        let ry = Math.max(46, Math.min(H - bh - 26, ly - bh));
+
+        // Avoid label collisions unless highlighted
+        if (!highlight && placedRects) {
+          for (const pr of placedRects) {
+            if (rx < pr.x + pr.w + 4 && rx + bw + 4 > pr.x && ry < pr.y + pr.h + 3 && ry + bh + 3 > pr.y) {
+              ctx.restore();
+              return false;
+            }
+          }
+        }
+        if (placedRects) placedRects.push({ x: rx, y: ry, w: bw, h: bh });
+
+        ctx.fillStyle = highlight ? 'rgba(8, 17, 32, 0.94)' : 'rgba(5, 11, 22, 0.80)';
+        ctx.strokeStyle = highlight ? 'rgba(242, 207, 131, 0.9)' : 'rgba(56, 189, 248, 0.38)';
+        ctx.lineWidth = highlight ? 1.4 : 1;
+        ctx.beginPath();
+        ctx.roundRect(rx, ry, bw, bh, 7);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = '#eef4fb';
+        ctx.font = '700 11px Inter, system-ui, sans-serif';
+        ctx.fillText(text, rx + bw * 0.5, ry + 3);
+        ctx.fillStyle = '#f2cf83';
+        ctx.font = '600 10px Inter, system-ui, sans-serif';
+        ctx.fillText(sub, rx + bw * 0.5, ry + 15);
+        ctx.restore();
+        return true;
+      }
+
+      // =======================================================================
+      // MODE A: TRUE 3D PERSPECTIVE WARPED SPACETIME FABRIC (Default + Top-Down)
+      // =======================================================================
+      function drawFabric3D() {
+        ctx.clearRect(0, 0, W, H);
+        drawStars();
+
+        // Project all mesh vertices once
+        const proj = [];
+        for (let r = 0; r <= ROWS; r++) {
+          const prow = [];
+          for (let c = 0; c <= COLS; c++) {
+            const v = meshVerts[r][c];
+            const p = project3D(v.x, v.y, v.z);
+            prow.push({ sx: p.sx, sy: p.sy, camDepth: p.camDepth, depth: Math.min(1, (-v.z) / maxAbsZ) });
+          }
+          proj.push(prow);
+        }
+
+        // Project all mass spheres
+        for (const b of bodies) {
+          const p = project3D(b.wx, b.wy, b.wz);
+          const rim = project3D(b.wx, b.wy, 0);
+          b.x = p.sx;
+          b.y = p.sy;
+          b.r = Math.max(7.5, Math.min(54, b.wr * p.persp));
+          b.camDepth = p.camDepth;
+          b.rimX = rim.sx;
+          b.rimY = rim.sy;
+        }
+
+        // Build unified painter's-sort draw list (3D spacetime quads + spheres)
+        const drawList = [];
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const p00 = proj[r][c];
+            const p10 = proj[r][c + 1];
+            const p11 = proj[r + 1][c + 1];
+            const p01 = proj[r + 1][c];
+            const avgCam = (p00.camDepth + p10.camDepth + p11.camDepth + p01.camDepth) * 0.25;
+            const avgDepth = (p00.depth + p10.depth + p11.depth + p01.depth) * 0.25;
+            drawList.push({ kind: 'quad', camDepth: avgCam, depth: avgDepth, p00, p10, p11, p01 });
+          }
+        }
+        for (const b of bodies) {
+          // Slight forward bias keeps spheres crisp inside funnel walls without Z-fighting
+          drawList.push({ kind: 'body', camDepth: b.camDepth - 0.08, b });
+        }
+        drawList.sort((a, b) => b.camDepth - a.camDepth);
+
+        // Render back-to-front
+        for (const item of drawList) {
+          if (item.kind === 'quad') {
+            const { p00, p10, p11, p01, depth } = item;
+            const [cr, cg, cb] = depthRgb(depth);
+            ctx.beginPath();
+            ctx.moveTo(p00.sx, p00.sy);
+            ctx.lineTo(p10.sx, p10.sy);
+            ctx.lineTo(p11.sx, p11.sy);
+            ctx.lineTo(p01.sx, p01.sy);
+            ctx.closePath();
+            // Translucent depth-tinted spacetime fabric so funnels look sculptural yet spheres stay clearly visible
+            const fillAlpha = 0.08 + depth * 0.34;
+            ctx.fillStyle = `rgba(${cr},${cg},${cb},${fillAlpha.toFixed(3)})`;
+            ctx.fill();
+            const strokeAlpha = 0.20 + depth * 0.56;
+            ctx.strokeStyle = `rgba(${cr},${cg},${cb},${strokeAlpha.toFixed(3)})`;
+            ctx.lineWidth = depth > 0.45 ? 1.05 : 0.78;
+            ctx.stroke();
+          } else {
+            const b = item.b;
+            const isHovered = state.hoveredBody === b;
+            const isDragged = state._dragBody === b;
+            const isSelected = state.selectedNode && state.selectedNode.path === b.node.path;
+            const isStaged = state.staged.has(b.node.path);
+            drawOrbBody(b, isHovered, isSelected, isStaged, isDragged);
+          }
+        }
+
+        // Foreground overlay: depth ruler for active/hovered body + clean non-overlapping labels
+        const activeBody = state._dragBody || state.hoveredBody || bodies.find((b) => state.selectedNode && state.selectedNode.path === b.node.path);
+        if (activeBody) {
+          ctx.save();
+          // Vertical gravitational depth gauge from flat space (z=0) down to body
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = 'rgba(242, 207, 131, 0.85)';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(activeBody.rimX, activeBody.rimY);
+          ctx.lineTo(activeBody.x, activeBody.y - activeBody.r);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#f2cf83';
+          ctx.beginPath();
+          ctx.arc(activeBody.rimX, activeBody.rimY, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        const placedRects = [];
+        // Always label hovered/dragged/selected first so it wins collision priority
+        if (activeBody) {
+          const shortName = activeBody.node.name.length > 24 ? activeBody.node.name.slice(0, 23) + '…' : activeBody.node.name;
+          drawPillLabel(shortName, `${activeBody.node.size_human} · ${activeBody.node.pct_of_parent ?? ''}%`, activeBody.x, activeBody.y - activeBody.r - 8, true, placedRects);
+        }
+        // Label top heaviest spheres cleanly
+        const bySize = [...bodies].sort((a, b) => b.node.size_bytes - a.node.size_bytes).slice(0, 12);
+        for (const b of bySize) {
+          if (b === activeBody) continue;
+          const shortName = b.node.name.length > 19 ? b.node.name.slice(0, 18) + '…' : b.node.name;
+          drawPillLabel(shortName, b.node.size_human, b.x, b.y - b.r - 6, false, placedRects);
+        }
+      }
+
+      // =======================================================================
+      // MODE B: WELL-DEPTH SIDE CROSS-SECTION PROFILE (xkcd / Earth-Moon Style)
+      // =======================================================================
+      function drawProfileView() {
+        ctx.clearRect(0, 0, W, H);
+        drawStars();
+
+        const topList = bodies.slice(0, 14);
+        const padL = 74, padR = 34;
+        const horizonY = 82;
+        const maxWellH = H - 155;
+        const spanW = Math.max(200, W - padL - padR);
+
+        // Assign x positions across profile horizon (respecting user pokes/drags if moved horizontally!)
+        topList.forEach((b, idx) => {
+          if (b.profileX == null) {
+            b.profileX = padL + ((idx + 0.5) / topList.length) * spanW;
+          } else {
+            b.profileX = Math.max(padL + 16, Math.min(W - padR - 16, b.profileX));
+          }
+          b.profileDepth = Math.max(32, maxWellH * Math.pow(b.norm, 0.78));
+          b.profileWidth = Math.max(22, (spanW / topList.length) * (0.42 + b.norm * 0.42));
+        });
+
+        // Horizontal iso-potential depth ruler lines
+        ctx.save();
+        ctx.font = '600 10px Inter, system-ui, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        const ticks = [0, 0.25, 0.5, 0.75, 1.0];
+        const maxBytes = topList[0] ? topList[0].node.size_bytes : 1;
+        ticks.forEach((t, ti) => {
+          const y = horizonY + maxWellH * t;
+          ctx.beginPath();
+          ctx.setLineDash(ti === 0 ? [5, 5] : [2, 6]);
+          ctx.strokeStyle = ti === 0 ? 'rgba(242, 207, 131, 0.55)' : 'rgba(56, 189, 248, 0.14)';
+          ctx.lineWidth = ti === 0 ? 1.3 : 1;
+          ctx.moveTo(padL - 8, y);
+          ctx.lineTo(W - padR + 8, y);
+          ctx.stroke();
+          ctx.fillStyle = ti === 0 ? '#f2cf83' : '#7ea2c7';
+          ctx.fillText(ti === 0 ? '0 B' : fmtBytes(maxBytes * Math.pow(t, 1 / 0.78)), padL - 14, y);
+        });
+        ctx.setLineDash([]);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = 'rgba(242, 207, 131, 0.78)';
+        ctx.fillText('FLAT SPACETIME HORIZON (0 B)', padL, horizonY - 14);
+        ctx.restore();
+
+        // Sample continuous gravitational potential curve Y(x)
+        const steps = 260;
+        const curvePts = [];
+        for (let i = 0; i <= steps; i++) {
+          const px = padL - 12 + (i / steps) * (spanW + 24);
+          let drop = 0;
+          for (const b of topList) {
+            const dx = (px - b.profileX) / (b.profileWidth * 0.62);
+            drop = Math.max(drop, b.profileDepth / Math.pow(dx * dx + 1, 1.25));
+          }
+          curvePts.push([px, horizonY + drop]);
+        }
+
+        // Fill well silhouette with luminous depth gradient
+        ctx.save();
+        const fillGrad = ctx.createLinearGradient(0, horizonY, 0, horizonY + maxWellH);
+        fillGrad.addColorStop(0, 'rgba(56, 189, 248, 0.08)');
+        fillGrad.addColorStop(0.45, 'rgba(99, 102, 241, 0.24)');
+        fillGrad.addColorStop(0.82, 'rgba(167, 139, 250, 0.34)');
+        fillGrad.addColorStop(1, 'rgba(212, 168, 83, 0.44)');
+        ctx.beginPath();
+        ctx.moveTo(curvePts[0][0], horizonY);
+        for (const [px, py] of curvePts) ctx.lineTo(px, py);
+        ctx.lineTo(curvePts[curvePts.length - 1][0], horizonY);
+        ctx.closePath();
+        ctx.fillStyle = fillGrad;
+        ctx.fill();
+
+        // Draw crisp glowing potential surface curve
+        ctx.beginPath();
+        curvePts.forEach(([px, py], i) => { if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); });
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.2;
+        ctx.shadowColor = 'rgba(56, 189, 248, 0.55)';
+        ctx.shadowBlur = 8;
+        ctx.stroke();
+        ctx.restore();
+
+        // Position & draw each sphere nestled at the bottom of its gravity funnel
+        // Hide bodies outside topList from hit-testing in profile view
+        for (const b of bodies) { b.x = -999; b.y = -999; b.r = 0; }
+        const placedRects = [];
+        for (const b of topList) {
+          const orbR = Math.max(11, Math.min(34, 11 + 24 * Math.pow(b.norm, 0.65)));
+          b.x = b.profileX;
+          b.y = horizonY + b.profileDepth - orbR * 0.55;
+          b.r = orbR;
+          b.camDepth = 1;
+
+          // Subtle vertical depth drop guide
+          ctx.save();
+          ctx.setLineDash([3, 4]);
+          ctx.strokeStyle = state.hoveredBody === b ? 'rgba(242, 207, 131, 0.85)' : 'rgba(56, 189, 248, 0.24)';
+          ctx.lineWidth = state.hoveredBody === b ? 1.5 : 1;
+          ctx.beginPath();
+          ctx.moveTo(b.x, horizonY);
+          ctx.lineTo(b.x, b.y - orbR);
+          ctx.stroke();
+          ctx.restore();
+
+          const isHovered = state.hoveredBody === b;
+          const isDragged = state._dragBody === b;
+          const isSelected = state.selectedNode && state.selectedNode.path === b.node.path;
+          const isStaged = state.staged.has(b.node.path);
+          drawOrbBody(b, isHovered, isSelected, isStaged, isDragged);
+        }
+
+        // Labels below each well
+        const activeBody = state._dragBody || state.hoveredBody || topList.find((b) => state.selectedNode && state.selectedNode.path === b.node.path);
+        if (activeBody) {
+          const sn = activeBody.node.name.length > 22 ? activeBody.node.name.slice(0, 21) + '…' : activeBody.node.name;
+          drawPillLabel(sn, `${activeBody.node.size_human} · ${activeBody.node.pct_of_parent ?? ''}%`, activeBody.x, activeBody.y + activeBody.r + 36, true, placedRects);
+        }
+        for (const b of topList) {
+          if (b === activeBody) continue;
+          const sn = b.node.name.length > 15 ? b.node.name.slice(0, 14) + '…' : b.node.name;
+          drawPillLabel(sn, b.node.size_human, b.x, b.y + b.r + 34, false, placedRects);
+        }
+      }
+
+      function draw() {
+        if (state.gravityView === 'profile') drawProfileView();
+        else drawFabric3D();
+      }
+
+      function startGridSettle() {
+        const red = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (red) {
+          for (let k = 0; k < 8; k++) stepGridPhysics(null);
+          recomputeMesh();
+          draw();
+          return;
+        }
+        if (state.animRaf) { cancelAnimationFrame(state.animRaf); state.animRaf = null; }
+        let frames = 0;
+        function settleTick() {
+          frames++;
+          const maxSpd = stepGridPhysics(state._dragBody || null);
+          recomputeMesh();
+          draw();
+          if ((state._dragBody || maxSpd > 0.00045) && frames < 48) {
+            state.animRaf = requestAnimationFrame(settleTick);
+          } else {
+            state.animRaf = null;
+          }
+        }
+        state.animRaf = requestAnimationFrame(settleTick);
+      }
+
+      state._recomputeGravityMesh = recomputeMesh;
+      state._stepGridPhysics = stepGridPhysics;
+      state._startGridSettle = startGridSettle;
+      state._project3D = project3D;
+      state._redrawGravity = draw;
+
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (needsMorph && !reduced) {
+        let step = 0;
+        const total = 16;
+        function morphTick() {
+          step++;
+          const t = 1 - Math.pow(1 - step / total, 3);
+          for (const b of bodies) {
+            if (b._targetWr != null) {
+              b.wr = b._startWr + (b._targetWr - b._startWr) * t;
+              b.wd = b._startWd + (b._targetWd - b._startWd) * t;
+              b.ws = b._startWs + (b._targetWs - b._startWs) * t;
+              if (step >= total) {
+                b.wr = b._targetWr;
+                b.wd = b._targetWd;
+                b.ws = b._targetWs;
+                delete b._targetWr;
+                delete b._targetWd;
+                delete b._targetWs;
+              }
+            }
+          }
+          recomputeMesh();
+          draw();
+          if (step < total) state.animRaf = requestAnimationFrame(morphTick);
+          else state.animRaf = null;
+        }
+        morphTick();
+      } else {
+        for (const b of bodies) {
+          if (b._targetWr != null) {
+            b.wr = b._targetWr;
+            b.wd = b._targetWd;
+            b.ws = b._targetWs;
+            delete b._targetWr;
+            delete b._targetWd;
+            delete b._targetWs;
+          }
+        }
+        recomputeMesh();
+        draw();
+      }
+    }
+
+    // Smooth camera preset transition (instant under prefers-reduced-motion; 0% CPU once settled)
+    function animateCameraTo(targetYaw, targetPitch, targetZoom) {
+      if (state.animRaf) { cancelAnimationFrame(state.animRaf); state.animRaf = null; }
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced) {
+        state.cam.yaw = targetYaw;
+        state.cam.pitch = targetPitch;
+        state.cam.zoom = targetZoom;
+        if (state._redrawGravity) state._redrawGravity();
+        return;
+      }
+      const start = { ...state.cam };
+      let step = 0;
+      const total = 18;
+      function frame() {
+        step++;
+        const t = 1 - Math.pow(1 - step / total, 3);
+        state.cam.yaw = start.yaw + (targetYaw - start.yaw) * t;
+        state.cam.pitch = start.pitch + (targetPitch - start.pitch) * t;
+        state.cam.zoom = start.zoom + (targetZoom - start.zoom) * t;
+        if (state._redrawGravity) state._redrawGravity();
+        if (step < total) state.animRaf = requestAnimationFrame(frame);
+        else state.animRaf = null;
+      }
+      frame();
+    }
+
+    // Gravity HUD controls
+    document.querySelectorAll('.hud-btn[data-gview]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.hud-btn[data-gview]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.gravityView = btn.dataset.gview;
+        const hint = document.getElementById('gravityHint');
+        if (state.gravityView === 'profile') {
+          hint.textContent = 'Side cross-section depth profile · Drag orbs sideways to rearrange · Click to inspect · Double-click folder to enter';
+          if (state._redrawGravity) state._redrawGravity();
+        } else if (state.gravityView === 'topdown') {
+          hint.textContent = 'Top-down spacetime view · Drag planets to warp gravity · Click to inspect · Double-click folder to enter';
+          animateCameraTo(0, 1.46, 1.08);
+        } else {
+          hint.textContent = 'Drag empty space to orbit/tilt · Drag any planet to warp gravity · Click to inspect · Double-click folder to enter';
+          animateCameraTo(-0.52, 0.56, 1.04);
+        }
+      });
+    });
+
+    document.getElementById('camZoomIn').addEventListener('click', () => {
+      state.cam.zoom = Math.min(2.1, state.cam.zoom * 1.16);
+      if (state._redrawGravity) state._redrawGravity();
+    });
+    document.getElementById('camZoomOut').addEventListener('click', () => {
+      state.cam.zoom = Math.max(0.62, state.cam.zoom / 1.16);
+      if (state._redrawGravity) state._redrawGravity();
+    });
+    document.getElementById('camReset').addEventListener('click', () => {
+      state.gravityView = 'fabric3d';
+      document.querySelectorAll('.hud-btn[data-gview]').forEach((b) => b.classList.toggle('active', b.dataset.gview === 'fabric3d'));
+      state.cam = { yaw: -0.52, pitch: 0.56, zoom: 1.04 };
+      renderGravityWell(false);
+    });
+
+    // Gravity Canvas Interactions: Click to dive/inspect, Drag body to warp spacetime, Drag space to orbit/tilt
+    const gCanvas = document.getElementById('gravityCanvas');
+    const tooltip = document.getElementById('vizTooltip');
+
+    function hitGravityBody(evt) {
+      const rect = gCanvas.getBoundingClientRect();
+      const x = evt.clientX - rect.left;
+      const y = evt.clientY - rect.top;
+      // Check closest-to-camera (smallest camDepth) first!
+      const sorted = [...state.gravityBodies].sort((a, b) => (a.camDepth || 0) - (b.camDepth || 0));
+      for (const b of sorted) {
+        if (b.r > 0 && Math.hypot(x - b.x, y - b.y) <= Math.max(12, b.r + 4)) return b;
+      }
+      return null;
+    }
+
+    function showTooltip(node, clientX, clientY) {
+      const wrapRect = document.getElementById('vizContainer').getBoundingClientRect();
+      const tx = Math.min(wrapRect.width - 260, Math.max(10, clientX - wrapRect.left + 14));
+      const ty = Math.min(wrapRect.height - 95, Math.max(10, clientY - wrapRect.top + 14));
+      tooltip.style.left = tx + 'px';
+      tooltip.style.top = ty + 'px';
+      tooltip.innerHTML = `
+        <strong>${escHtml(node.name)}</strong>
+        <div>${escHtml(node.size_human)} &bull; ${node.pct_of_parent ?? ''}${node.pct_of_parent != null ? '% of folder' : ''}</div>
+        <div class="muted">${node.is_dir ? `Folder (${(node.file_count || 0).toLocaleString()} files) · Click to inspect · Double-click to enter · Drag to move` : `${(CAT_META[node.category] || CAT_META.other).label} · Click to inspect · Drag to move`}</div>`;
+      tooltip.classList.remove('hidden');
+    }
+
+    const drag = { active: false, mode: null, body: null, startX: 0, startY: 0, lastX: 0, lastY: 0, moved: false };
+    let lastPlanetClick = { path: null, time: 0 };
+
+    function enterPlanetDirectory(node) {
+      if (!node || !node.is_dir || !state.activeScanId) return;
+      selectNode(node);
+      loadExplore(state.activeScanId, node.path);
+    }
+
+    gCanvas.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      const hit = hitGravityBody(e);
+      drag.active = true;
+      drag.body = hit;
+      drag.mode = hit ? 'body' : (state.gravityView === 'profile' ? null : 'orbit');
+      drag.startX = drag.lastX = e.clientX;
+      drag.startY = drag.lastY = e.clientY;
+      drag.moved = false;
+      if (hit) state._dragBody = hit;
+      if (drag.mode) {
+        gCanvas.setPointerCapture(e.pointerId);
+        gCanvas.classList.add('dragging');
+      }
+    });
+
+    gCanvas.addEventListener('pointermove', (e) => {
+      if (drag.active && drag.mode) {
+        const dx = e.clientX - drag.lastX;
+        const dy = e.clientY - drag.lastY;
+        drag.lastX = e.clientX;
+        drag.lastY = e.clientY;
+        if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 5) {
+          drag.moved = true;
+          tooltip.classList.add('hidden');
+        }
+        if (drag.moved && drag.mode === 'orbit') {
+          state.cam.yaw += dx * 0.0075;
+          state.cam.pitch = Math.max(0.08, Math.min(1.52, state.cam.pitch + dy * 0.0065));
+          if (state._redrawGravity) state._redrawGravity();
+        } else if (drag.moved && drag.mode === 'body' && drag.body) {
+          if (state.gravityView === 'profile') {
+            drag.body.profileX = (drag.body.profileX ?? drag.body.x) + dx;
+            if (state._redrawGravity) state._redrawGravity();
+          } else if (state._project3D && state._recomputeGravityMesh) {
+            // Map screen delta (dx, dy) cleanly onto world (wx, wy) plane via 2x2 Jacobian inverse
+            const b = drag.body;
+            const eps = 0.02;
+            const p0 = state._project3D(b.wx, b.wy, b.wz);
+            const px = state._project3D(b.wx + eps, b.wy, b.wz);
+            const py = state._project3D(b.wx, b.wy + eps, b.wz);
+            const j11 = (px.sx - p0.sx) / eps;
+            const j21 = (px.sy - p0.sy) / eps;
+            const j12 = (py.sx - p0.sx) / eps;
+            const j22 = (py.sy - p0.sy) / eps;
+            const det = j11 * j22 - j12 * j21;
+            if (Math.abs(det) > 25) {
+              const dwx = (j22 * dx - j12 * dy) / det;
+              const dwy = (-j21 * dx + j11 * dy) / det;
+              b.wx = Math.max(-1.08, Math.min(1.08, b.wx + Math.max(-0.22, Math.min(0.22, dwx))));
+              b.wy = Math.max(-0.88, Math.min(0.88, b.wy + Math.max(-0.22, Math.min(0.22, dwy))));
+            }
+            if (state._stepGridPhysics) state._stepGridPhysics(b);
+            state._recomputeGravityMesh();
+            if (state._redrawGravity) state._redrawGravity();
+          }
+        }
+        return;
+      }
+
+      const hit = hitGravityBody(e);
+      gCanvas.classList.toggle('over-body', !!hit);
+      if (hit !== state.hoveredBody) {
+        state.hoveredBody = hit;
+        if (state._redrawGravity) state._redrawGravity();
+      }
+      if (hit) showTooltip(hit.node, e.clientX, e.clientY);
+      else tooltip.classList.add('hidden');
+    });
+
+    function finishDrag(e) {
+      if (!drag.active) return;
+      const wasClick = !drag.moved;
+      const wasBodyDrag = drag.moved && drag.mode === 'body';
+      const clickedBody = drag.body;
+      drag.active = false;
+      drag.mode = null;
+      drag.body = null;
+      state._dragBody = null;
+      gCanvas.classList.remove('dragging');
+      try { gCanvas.releasePointerCapture(e.pointerId); } catch (_err) {}
+      if (wasBodyDrag && state._startGridSettle) state._startGridSettle();
+      else if (state._redrawGravity) state._redrawGravity();
+      if (wasClick && clickedBody) {
+        const now = Date.now();
+        const sameTarget = lastPlanetClick.path === clickedBody.node.path && (now - lastPlanetClick.time) <= 420;
+        selectNode(clickedBody.node);
+        if (sameTarget && clickedBody.node.is_dir) {
+          lastPlanetClick = { path: null, time: 0 };
+          enterPlanetDirectory(clickedBody.node);
+        } else {
+          lastPlanetClick = { path: clickedBody.node.path, time: now };
+        }
+      }
+    }
+
+    gCanvas.addEventListener('dblclick', (e) => {
+      const hit = hitGravityBody(e);
+      if (hit && hit.node && hit.node.is_dir) {
+        lastPlanetClick = { path: null, time: 0 };
+        enterPlanetDirectory(hit.node);
+      }
+    });
+
+    gCanvas.addEventListener('pointerup', finishDrag);
+    gCanvas.addEventListener('pointercancel', finishDrag);
+    gCanvas.addEventListener('pointerleave', () => {
+      if (drag.active) return;
+      state.hoveredBody = null;
+      gCanvas.classList.remove('over-body');
+      tooltip.classList.add('hidden');
+      if (state._redrawGravity) state._redrawGravity();
+    });
+    gCanvas.addEventListener('wheel', (e) => {
+      if (state.gravityView === 'profile') return;
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.09 : 0.92;
+      state.cam.zoom = Math.max(0.62, Math.min(2.1, state.cam.zoom * factor));
+      if (state._redrawGravity) state._redrawGravity();
+    }, { passive: false });
+
+    // =========================================================================
+    // VISUALIZATION #2: SQUARIFIED TREEMAP (Pure Canvas 2D)
+    // =========================================================================
+    function renderTreemap() {
+      const canvas = document.getElementById('treemapCanvas');
+      const wrap = document.getElementById('vizContainer');
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const W = wrap.clientWidth || 800;
+      const H = wrap.clientHeight || 530;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+
+      const items = (state.exploreData.children || []).filter((c) => c.size_bytes > 0).slice(0, 64);
+      const rects = [];
+      let x = 8, y = 8, w = W - 16, h = H - 16;
+      const vals = items.map((it) => scaledMass(it.size_bytes));
+      let remTotal = vals.reduce((a, b) => a + b, 0) || 1;
+      let idx = 0;
+
+      // Clean slice-and-dice / strip squarification
+      while (idx < items.length && w > 4 && h > 4) {
+        const horiz = w >= h;
+        const shortSide = horiz ? h : w;
+        const row = [];
+        let rowSum = 0;
+        let bestAspect = Infinity;
+        while (idx < items.length) {
+          const nextVal = vals[idx];
+          const testSum = rowSum + nextVal;
+          const stripThickness = ((testSum / remTotal) * (w * h)) / shortSide;
+          const maxV = Math.max(nextVal, ...(row.map((r) => r.val)));
+          const minV = Math.min(nextVal, ...(row.map((r) => r.val)));
+          const s2 = stripThickness * stripThickness || 1;
+          const lenMax = (maxV / testSum) * shortSide;
+          const lenMin = (minV / testSum) * shortSide;
+          const aspect = Math.max(lenMax / (stripThickness || 1), (stripThickness || 1) / (lenMin || 1));
+          if (row.length > 0 && aspect > bestAspect) break;
+          bestAspect = aspect;
+          row.push({ node: items[idx], val: nextVal });
+          rowSum = testSum;
+          idx++;
+        }
+        const frac = rowSum / remTotal;
+        if (horiz) {
+          const rw = w * frac;
+          let cy = y;
+          for (const r of row) {
+            const rh = h * (r.val / rowSum);
+            rects.push({ x, y: cy, w: rw, h: rh, node: r.node });
+            cy += rh;
+          }
+          x += rw; w -= rw;
+        } else {
+          const rh = h * frac;
+          let cx = x;
+          for (const r of row) {
+            const rw = w * (r.val / rowSum);
+            rects.push({ x: cx, y, w: rw, h: rh, node: r.node });
+            cx += rw;
+          }
+          y += rh; h -= rh;
+        }
+        remTotal = Math.max(1e-6, remTotal - rowSum);
+      }
+      state.treemapRects = rects;
+
+      for (const rc of rects) {
+        const col = (CAT_META[rc.node.category] || CAT_META.other).color;
+        const pad = 2;
+        const rx = rc.x + pad, ry = rc.y + pad, rw = Math.max(1, rc.w - pad * 2), rh = Math.max(1, rc.h - pad * 2);
+        const grad = ctx.createLinearGradient(rx, ry, rx, ry + rh);
+        grad.addColorStop(0, col + '55');
+        grad.addColorStop(1, '#0c1a2e');
+        ctx.fillStyle = grad;
+        ctx.fillRect(rx, ry, rw, rh);
+        const isSelected = state.selectedNode && state.selectedNode.path === rc.node.path;
+        ctx.strokeStyle = isSelected ? '#ffffff' : (state.staged.has(rc.node.path) ? '#f87171' : (rc.node.is_dir ? 'rgba(212,168,83,0.75)' : col + '99'));
+        ctx.lineWidth = isSelected ? 2.8 : (rc.node.is_dir ? 1.6 : 1);
+        ctx.strokeRect(rx, ry, rw, rh);
+
+        if (rw > 56 && rh > 28) {
+          ctx.save();
+          ctx.beginPath(); ctx.rect(rx + 4, ry + 3, rw - 8, rh - 6); ctx.clip();
+          ctx.fillStyle = '#eef4fb';
+          ctx.font = '700 11.5px Inter, system-ui, sans-serif';
+          ctx.fillText(rc.node.name, rx + 6, ry + 16);
+          if (rh > 42) {
+            ctx.fillStyle = '#f2cf83';
+            ctx.font = '600 10.5px Inter, system-ui, sans-serif';
+            ctx.fillText(`${rc.node.size_human} (${rc.node.pct_of_parent}%)`, rx + 6, ry + 31);
+          }
+          ctx.restore();
+        }
+      }
+    }
+
+    const tmCanvas = document.getElementById('treemapCanvas');
+    tmCanvas.addEventListener('mousemove', (e) => {
+      const rect = tmCanvas.getBoundingClientRect();
+      const x = e.clientX - rect.left, y = e.clientY - rect.top;
+      const hit = state.treemapRects.find((r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h);
+      if (hit) showTooltip(hit.node, e.clientX, e.clientY);
+      else tooltip.classList.add('hidden');
+    });
+    tmCanvas.addEventListener('mouseleave', () => tooltip.classList.add('hidden'));
+    tmCanvas.addEventListener('click', (e) => {
+      const rect = tmCanvas.getBoundingClientRect();
+      const x = e.clientX - rect.left, y = e.clientY - rect.top;
+      const hit = state.treemapRects.find((r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h);
+      if (!hit) return;
+      selectNode(hit.node);
+      if (hit.node.is_dir) loadExplore(state.activeScanId, hit.node.path);
+    });
+
+    // =========================================================================
+    // VISUALIZATION #3: RADIAL SUNBURST (Pure SVG)
+    // =========================================================================
+    function renderSunburst() {
+      const svg = document.getElementById('sunburstSvg');
+      const root = state.treeData;
+      if (!root || !root.children) { svg.innerHTML = ''; return; }
+      const cx = 320, cy = 265, innerR = 54, ringW = 62;
+      const parts = [];
+
+      function arcPath(r0, r1, a0, a1) {
+        const span = Math.min(Math.PI * 2 - 0.002, a1 - a0);
+        const end = a0 + span;
+        const large = span > Math.PI ? 1 : 0;
+        const x0 = cx + r0 * Math.cos(a0), y0 = cy + r0 * Math.sin(a0);
+        const x1 = cx + r1 * Math.cos(a0), y1 = cy + r1 * Math.sin(a0);
+        const x2 = cx + r1 * Math.cos(end), y2 = cy + r1 * Math.sin(end);
+        const x3 = cx + r0 * Math.cos(end), y3 = cy + r0 * Math.sin(end);
+        return `M${x0.toFixed(1)},${y0.toFixed(1)} L${x1.toFixed(1)},${y1.toFixed(1)} A${r1},${r1} 0 ${large},1 ${x2.toFixed(1)},${y2.toFixed(1)} L${x3.toFixed(1)},${y3.toFixed(1)} A${r0},${r0} 0 ${large},0 ${x0.toFixed(1)},${y0.toFixed(1)} Z`;
+      }
+
+      const arcNodes = [];
+      function walk(node, depth, a0, a1) {
+        if (!node.children || !node.children.length || depth > 3) return;
+        const total = node.children.reduce((s, c) => s + Math.max(1, c.size_bytes), 0) || 1;
+        let cur = a0;
+        for (const child of node.children) {
+          const share = Math.max(1, child.size_bytes) / total;
+          const next = cur + (a1 - a0) * share;
+          if ((next - cur) > 0.014) {
+            const r0 = innerR + (depth - 1) * ringW + 2;
+            const r1 = r0 + ringW - 4;
+            const col = (CAT_META[child.category] || CAT_META.other).color;
+            const idx = arcNodes.length;
+            arcNodes.push(child);
+            parts.push(`<path data-arc="${idx}" d="${arcPath(r0, r1, cur, next)}" fill="${col}" fill-opacity="${depth === 1 ? 0.78 : (depth === 2 ? 0.56 : 0.38)}" stroke="#08101c" stroke-width="1.3" style="cursor:pointer;" />`);
+            walk(child, depth + 1, cur, next);
+          }
+          cur = next;
+        }
+      }
+      walk(root, 1, -Math.PI / 2, Math.PI * 1.5);
+      parts.push(`<circle cx="${cx}" cy="${cy}" r="${innerR + 2}" fill="none" stroke="rgba(56,189,248,0.45)" stroke-width="1.5" stroke-dasharray="4 4" />`);
+      parts.push(`<circle cx="${cx}" cy="${cy}" r="${innerR - 4}" fill="#030711" stroke="#f2cf83" stroke-width="2" />`);
+      parts.push(`<circle cx="${cx}" cy="${cy}" r="${innerR - 9}" fill="none" stroke="rgba(212,168,83,0.38)" stroke-width="1" />`);
+      parts.push(`<text x="${cx}" y="${cy - 4}" text-anchor="middle" fill="#f2cf83" font-size="12" font-weight="700">${escHtml(root.size_human)}</text>`);
+      parts.push(`<text x="${cx}" y="${cy + 14}" text-anchor="middle" fill="#a6bbd4" font-size="10">${escHtml(root.name.slice(0, 14))}</text>`);
+      svg.innerHTML = parts.join('');
+
+      svg.querySelectorAll('path[data-arc]').forEach((el) => {
+        const node = arcNodes[Number(el.dataset.arc)];
+        el.addEventListener('mousemove', (e) => showTooltip(node, e.clientX, e.clientY));
+        el.addEventListener('mouseleave', () => tooltip.classList.add('hidden'));
+        el.addEventListener('click', () => {
+          if (node.synthetic) return;
+          selectNode(node);
+          if (node.is_dir) loadExplore(state.activeScanId, node.path);
+        });
+      });
+    }
+
+    // Category Donut & Age Histogram
+    function renderCategoryDonut(cats, totalBytes) {
+      const svg = document.getElementById('categoryDonut');
+      const leg = document.getElementById('categoryLegend');
+      document.getElementById('catTotalBadge').textContent = fmtBytes(totalBytes);
+      const R = 64, C = 2 * Math.PI * R;
+      let offset = 0;
+      const tot = Math.max(1, cats.reduce((s, c) => s + c.size_bytes, 0));
+      const circles = cats.slice(0, 9).map((c) => {
+        const frac = c.size_bytes / tot;
+        const len = frac * C;
+        const col = (CAT_META[c.category] || CAT_META.other).color;
+        const el = `<circle cx="90" cy="90" r="${R}" fill="none" stroke="${col}" stroke-width="22" stroke-dasharray="${len.toFixed(1)} ${(C - len).toFixed(1)}" stroke-dashoffset="${(-offset).toFixed(1)}" transform="rotate(-90 90 90)" />`;
+        offset += len;
+        return el;
+      });
+      svg.innerHTML = `<circle cx="90" cy="90" r="${R}" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="22" />`
+        + circles.join('')
+        + `<text x="90" y="88" text-anchor="middle" fill="#f2cf83" font-size="13" font-weight="700">${escHtml(fmtBytes(tot))}</text>`
+        + `<text x="90" y="105" text-anchor="middle" fill="#9fb2c9" font-size="10">Files</text>`;
+
+      leg.innerHTML = cats.slice(0, 8).map((c) => {
+        const meta = CAT_META[c.category] || CAT_META.other;
+        return `<div class="cat-item"><span><span class="cat-dot" style="background:${meta.color};margin-right:6px;"></span>${escHtml(meta.label)}</span><span><strong>${escHtml(c.size_human)}</strong> <span class="muted">(${c.pct}%)</span></span></div>`;
+      }).join('') || '<div class="muted">No files scanned.</div>';
+    }
+
+    function renderAgeHistogram(hist) {
+      const el = document.getElementById('ageHistogram');
+      const maxB = Math.max(1, ...hist.map((h) => h.size_bytes));
+      el.innerHTML = hist.map((h) => {
+        const pct = Math.round((h.size_bytes / maxB) * 100);
+        return `
+          <div class="age-row">
+            <span class="muted">${escHtml(h.label)}</span>
+            <div class="age-track"><div class="age-fill" style="width:${pct}%;"></div></div>
+            <span style="text-align:right;font-weight:600;">${escHtml(h.size_human)}</span>
+          </div>`;
+      }).join('');
+    }
+
+    // Inspector & Staging Tray
+    function selectNode(node) {
+      state.selectedNode = node;
+      document.getElementById('inspectorEmpty').classList.add('hidden');
+      document.getElementById('inspectorBody').classList.remove('hidden');
+      document.getElementById('inspBadge').textContent = node.is_dir ? 'Folder' : 'File';
+      document.getElementById('inspName').textContent = node.name;
+      document.getElementById('inspPath').textContent = node.path;
+      document.getElementById('inspSize').textContent = node.size_human;
+      document.getElementById('inspPct').textContent = node.pct_of_parent != null ? `${node.pct_of_parent}%` : '—';
+      document.getElementById('inspCat').textContent = (CAT_META[node.category] || CAT_META.other).label;
+      document.getElementById('inspCounts').textContent = node.is_dir ? `${(node.file_count || 0).toLocaleString()} files` : '1 file';
+      document.getElementById('inspAge').textContent = node.age_days != null ? `${node.age_days} days` : '—';
+
+      const diveBtn = document.getElementById('inspDiveBtn');
+      const actMsg = document.getElementById('inspActionMsg');
+      if (actMsg) { actMsg.textContent = ''; actMsg.style.color = 'var(--muted)'; }
+      diveBtn.classList.toggle('hidden', !node.is_dir);
+      diveBtn.onclick = () => loadExplore(state.activeScanId, node.path);
+      document.getElementById('inspStageBtn').onclick = () => toggleStage(node);
+      document.getElementById('inspCopyBtn').onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(node.path);
+          if (actMsg) { actMsg.style.color = '#34d399'; actMsg.textContent = 'Copied full path to clipboard.'; }
+        } catch (_err) {
+          if (actMsg) { actMsg.style.color = '#fbbf24'; actMsg.textContent = node.path; }
+        }
+      };
+      document.getElementById('inspExplorerBtn').onclick = async () => {
+        if (actMsg) { actMsg.style.color = '#38bdf8'; actMsg.textContent = 'Opening in File Explorer...'; }
+        try {
+          const r = await api('/api/v1/reveal', { method: 'POST', body: JSON.stringify({ path: node.path }) });
+          if (r.opened) {
+            if (actMsg) { actMsg.style.color = '#34d399'; actMsg.textContent = 'Opened in File Explorer.'; }
+          } else {
+            try { await navigator.clipboard.writeText(node.path); } catch (_e) {}
+            if (actMsg) {
+              actMsg.style.color = '#fbbf24';
+              actMsg.textContent = (r.warning || r.error || 'Could not open Explorer window.') + ' (Path copied to clipboard.)';
+            }
+          }
+        } catch (err) {
+          if (actMsg) { actMsg.style.color = '#f87171'; actMsg.textContent = 'Reveal failed: ' + err.message; }
+        }
+      };
+      updateStageButton();
+      // Immediately highlight the selected item in the active visualization & Directory Contents table
+      if (state.vizMode === 'gravity' && state._redrawGravity) state._redrawGravity();
+      else if (state.vizMode === 'treemap') renderTreemap();
+      else if (state.vizMode === 'sunburst') renderSunburst();
+      document.querySelectorAll('#dirTableBody tr').forEach((tr) => {
+        tr.classList.toggle('row-selected', tr.dataset.path === node.path);
+      });
+    }
+
+    function updateStageButton() {
+      const btn = document.getElementById('inspStageBtn');
+      const badge = document.getElementById('inspTrayBadge');
+      if (!state.selectedNode) {
+        if (badge) badge.classList.add('hidden');
+        return;
+      }
+      const inTray = state.staged.has(state.selectedNode.path);
+      if (btn) {
+        btn.textContent = inTray ? '✓ In Cleanup Tray (Click to Remove)' : '+ Add to Cleanup Tray';
+        btn.classList.toggle('btn-staged', inTray);
+      }
+      if (badge) badge.classList.toggle('hidden', !inTray);
+    }
+
+    function syncAllStagedUI() {
+      // Sync Directory Contents rows
+      document.querySelectorAll('#dirTableBody tr[data-path]').forEach((tr) => {
+        const p = tr.dataset.path;
+        const inTray = state.staged.has(p);
+        tr.classList.toggle('row-staged', inTray);
+        const btn = tr.querySelector('.act-stage');
+        if (btn) {
+          btn.textContent = inTray ? '✓ In Tray' : '+ Tray';
+          btn.classList.toggle('btn-staged', inTray);
+        }
+        const tag = tr.querySelector('.tray-inline-tag');
+        if (tag) tag.classList.toggle('hidden', !inTray);
+      });
+      // Sync Heavy, Dusty, Bloat, and Duplicates rows & buttons
+      document.querySelectorAll('[data-stage-path]').forEach((btn) => {
+        const p = btn.dataset.stagePath;
+        const inTray = state.staged.has(p);
+        btn.textContent = inTray ? '✓ In Tray' : '+ Tray';
+        btn.classList.toggle('btn-staged', inTray);
+        const row = btn.closest('tr, .dup-file-row');
+        if (row) {
+          row.classList.toggle('row-staged', inTray);
+          const tag = row.querySelector('.tray-inline-tag');
+          if (tag) tag.classList.toggle('hidden', !inTray);
+        }
+      });
+      updateStageButton();
+    }
+
+    function toggleStage(node) {
+      const wasIn = state.staged.has(node.path);
+      if (wasIn) {
+        state.staged.delete(node.path);
+      } else {
+        state.staged.set(node.path, {
+          path: node.path,
+          name: node.name || String(node.path || '').split(/[\\/]/).pop(),
+          size_bytes: Number(node.size_bytes) || 0,
+          size_human: node.size_human || fmtBytes(node.size_bytes),
+          is_dir: !!node.is_dir,
+        });
+      }
+      renderTray(!wasIn);
+      syncAllStagedUI();
+
+      // Clear inline Inspector feedback if this node is inspected
+      const actMsg = document.getElementById('inspActionMsg');
+      if (actMsg && state.selectedNode && state.selectedNode.path === node.path) {
+        actMsg.style.color = wasIn ? 'var(--muted)' : '#fca5a5';
+        actMsg.textContent = wasIn
+          ? `Removed "${node.name}" from Cleanup Tray.`
+          : `✓ Staged "${node.name}" (${node.size_human || fmtBytes(node.size_bytes)}) in Cleanup Tray.`;
+      }
+
+      let totalB = 0;
+      for (const it of state.staged.values()) totalB += Number(it.size_bytes) || 0;
+      if (!wasIn) {
+        showToast(
+          `<strong style="color:#fecaca;">✓ Added to Cleanup Tray:</strong> ${escHtml(node.name)} <span class="muted">(${escHtml(node.size_human || fmtBytes(node.size_bytes))})</span><div class="muted" style="font-size:0.74rem;margin-top:0.12rem;">${state.staged.size} item(s) staged · ${escHtml(fmtBytes(totalB))} reclaimable</div>`,
+          {
+            actionLabel: 'Review Tray',
+            onAction: () => document.getElementById('reviewCleanupBtn')?.click(),
+            durationMs: 4200,
+          }
+        );
+      } else {
+        showToast(
+          `Removed <strong>${escHtml(node.name)}</strong> from Cleanup Tray` +
+          (state.staged.size ? ` · <span class="muted">${state.staged.size} item(s) remaining (${escHtml(fmtBytes(totalB))})</span>` : ' · <span class="muted">Tray is now empty</span>'),
+          { tone: 'toast-info', durationMs: 2800 }
+        );
+      }
+
+      if (state._redrawGravity && state.vizMode === 'gravity') state._redrawGravity();
+      if (state.vizMode === 'treemap') renderTreemap();
+    }
+
+    function renderTray(pulse = false) {
+      const tray = document.getElementById('cleanupTray');
+      const hdrBtn = document.getElementById('trayHeaderBtn');
+      const chipsEl = document.getElementById('trayChips');
+      if (state.staged.size === 0) {
+        tray.classList.add('hidden');
+        if (hdrBtn) hdrBtn.classList.add('hidden');
+        if (chipsEl) chipsEl.innerHTML = '';
+        return;
+      }
+      tray.classList.remove('hidden');
+      if (pulse) {
+        tray.classList.remove('tray-pulse');
+        void tray.offsetWidth;
+        tray.classList.add('tray-pulse');
+      }
+      let total = 0;
+      for (const it of state.staged.values()) total += Number(it.size_bytes) || 0;
+      const countTxt = `${state.staged.size} IN TRAY`;
+      const totStr = fmtBytes(total);
+      const countBadge = document.getElementById('trayCountBadge');
+      if (countBadge) countBadge.textContent = countTxt;
+      document.getElementById('traySummary').textContent = `${state.staged.size} item(s) staged · ${totStr} reclaimable`;
+      if (hdrBtn) {
+        hdrBtn.classList.remove('hidden');
+        hdrBtn.textContent = `🗑 Tray (${state.staged.size} · ${totStr})`;
+      }
+      if (chipsEl) {
+        chipsEl.innerHTML = [...state.staged.values()].map((it) => `
+          <span class="tray-chip" title="${escHtml(it.path)}">
+            <span>${it.is_dir ? '📁' : '📄'}</span>
+            <span class="tray-chip-name">${escHtml(it.name)}</span>
+            <span style="color:var(--gold-soft);font-weight:700;">${escHtml(it.size_human)}</span>
+            <button type="button" class="tray-chip-rm" data-unstage-path="${escHtml(it.path)}" aria-label="Remove ${escHtml(it.name)} from tray" title="Remove from tray">&times;</button>
+          </span>`).join('');
+        chipsEl.querySelectorAll('button[data-unstage-path]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const p = b.dataset.unstagePath;
+            const existing = state.staged.get(p);
+            if (existing) toggleStage(existing);
+          });
+        });
+      }
+    }
+
+    document.getElementById('trayHeaderBtn')?.addEventListener('click', () => {
+      if (state.staged.size > 0) document.getElementById('reviewCleanupBtn')?.click();
+    });
+
+    document.getElementById('clearTrayBtn').addEventListener('click', () => {
+      state.staged.clear();
+      renderTray();
+      syncAllStagedUI();
+      renderActiveViz();
+      showToast('Cleanup Tray cleared.', { tone: 'toast-info', durationMs: 2200 });
+    });
+
+    // Native <dialog> Cleanup Confirmation
+    const cleanupDialog = document.getElementById('cleanupDialog');
+    cleanupDialog.addEventListener('close', () => { cleanupDialog.returnValue = ''; });
+    document.querySelectorAll('input[name="cleanMode"]').forEach((r) => {
+      r.addEventListener('change', () => {
+        const mode = document.querySelector('input[name="cleanMode"]:checked').value;
+        document.getElementById('confirmCleanExecBtn').textContent =
+          mode === 'permanent' ? 'Permanently Delete Now' : 'Move to Recycle Bin';
+      });
+    });
+
+    document.getElementById('reviewCleanupBtn').addEventListener('click', async () => {
+      const paths = [...state.staged.keys()];
+      if (!paths.length) return;
+      const mode = document.querySelector('input[name="cleanMode"]:checked').value;
+      const preview = await api('/api/v1/cleanup', {
+        method: 'POST',
+        body: JSON.stringify({ paths, mode, dry_run: true, confirm: false }),
+      });
+      document.getElementById('dialogStagedList').innerHTML = (preview.items || []).map((it) => `
+        <div class="staged-item">
+          <div style="min-width:0;">
+            <div style="font-weight:600;color:${it.allowed ? 'var(--text)' : 'var(--red)'};word-break:break-all;">${escHtml(it.path)}</div>
+            ${!it.allowed ? `<div style="color:var(--red);font-size:0.74rem;">${escHtml(it.reason)}</div>` : ''}
+          </div>
+          <span class="badge ${it.allowed ? 'gold' : 'err'}">${escHtml(it.size_human)}</span>
+        </div>`).join('');
+      document.getElementById('dialogTotalStrip').innerHTML =
+        `Eligible: <strong>${preview.eligible_count}</strong> &bull; Blocked: <strong>${preview.blocked_count}</strong> &bull; Reclaimable: <strong style="color:var(--green);">${escHtml(preview.reclaimable_human)}</strong>`;
+      document.getElementById('dialogResultMsg').textContent = '';
+      cleanupDialog.showModal();
+    });
+
+    document.getElementById('confirmCleanExecBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('confirmCleanExecBtn');
+      const msg = document.getElementById('dialogResultMsg');
+      const paths = [...state.staged.keys()];
+      const mode = document.querySelector('input[name="cleanMode"]:checked').value;
+      btn.disabled = true;
+      msg.style.color = '#38bdf8';
+      msg.textContent = mode === 'permanent'
+        ? 'Permanently deleting (clearing read-only attributes & removing files)... this may take a moment for large folders.'
+        : 'Moving staged item(s) to OS Recycle Bin...';
+      try {
+        const res = await api('/api/v1/cleanup', {
+          method: 'POST',
+          body: JSON.stringify({ paths, mode, dry_run: false, confirm: true }),
+        });
+        if (res.status === 'partial') {
+          msg.style.color = '#fbbf24';
+          msg.textContent = `Partially cleaned ${res.removed_count} item(s) (${res.reclaimed_human}), but ${res.error_count} failed: ${res.error || ''}`;
+          btn.disabled = false;
+        } else {
+          msg.style.color = '#34d399';
+          msg.textContent = `Cleaned ${res.removed_count} item(s) · Reclaimed ${res.reclaimed_human}!`;
+          state.staged.clear();
+          renderTray();
+          syncAllStagedUI();
+          await loadVolumes();
+          if (state.activeScanId) await loadExplore(state.activeScanId, state.currentPath, true);
+          setTimeout(() => { cleanupDialog.close('done'); btn.disabled = false; }, 900);
+        }
+      } catch (err) {
+        msg.style.color = '#f87171';
+        msg.textContent = 'Cleanup failed: ' + err.message;
+        btn.disabled = false;
+      }
+    });
+
+    // Accessible Sortable Table (Modern Web Guidance)
+    const dirTable = document.getElementById('dirTable');
+    const dirBody = document.getElementById('dirTableBody');
+    const tableStatus = document.getElementById('tableStatus');
+    const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+
+    function sortDirTable(button) {
+      const th = button.closest('th');
+      const dir = th.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
+      for (const h of dirTable.tHead.rows[0].cells) h.removeAttribute('aria-sort');
+      th.setAttribute('aria-sort', dir);
+      const idx = th.cellIndex;
+      const type = th.dataset.type;
+      const factor = dir === 'ascending' ? 1 : -1;
+      const rows = [...dirBody.rows].sort((a, b) => {
+        const va = a.cells[idx].dataset.value ?? a.cells[idx].textContent.trim();
+        const vb = b.cells[idx].dataset.value ?? b.cells[idx].textContent.trim();
+        return factor * (type === 'number' ? Number(va) - Number(vb) : collator.compare(va, vb));
+      });
+      for (const row of rows) {
+        if (typeof dirBody.moveBefore === 'function') dirBody.moveBefore(row, null);
+        else dirBody.appendChild(row);
+      }
+      tableStatus.textContent = `Sorted by ${button.textContent.trim()}, ${dir}, ${rows.length} rows`;
+    }
+
+    dirTable.addEventListener('command', (e) => { if (e.command === '--sort') sortDirTable(e.source); });
+    if (!('commandForElement' in HTMLButtonElement.prototype)) {
+      dirTable.tHead.querySelectorAll('button[command="--sort"]').forEach((b) => {
+        b.addEventListener('click', () => sortDirTable(b));
+      });
+    }
+
+    function renderDirTable(children) {
+      const q = (document.getElementById('filterInput').value || '').trim().toLowerCase();
+      const filtered = q ? children.filter((c) => c.name.toLowerCase().includes(q) || c.path.toLowerCase().includes(q)) : children;
+      dirBody.innerHTML = filtered.map((c, i) => {
+        const col = (CAT_META[c.category] || CAT_META.other).color;
+        const isSel = state.selectedNode && state.selectedNode.path === c.path;
+        const inTray = state.staged.has(c.path);
+        return `
+          <tr data-row="${i}" data-path="${escHtml(c.path)}" class="${isSel ? 'row-selected' : ''} ${inTray ? 'row-staged' : ''}">
+            <td data-value="${escHtml(c.name)}">
+              <strong style="color:${c.is_dir ? 'var(--gold-soft)' : 'var(--text)'};cursor:pointer;" class="row-open">${c.is_dir ? '📁 ' : '📄 '}${escHtml(c.name)}</strong>
+              <span class="tray-inline-tag ${inTray ? '' : 'hidden'}">In Tray</span>
+            </td>
+            <td data-value="${escHtml(c.category)}"><span class="badge" style="color:${col};border-color:${col}55;">${escHtml((CAT_META[c.category] || CAT_META.other).label)}</span></td>
+            <td data-value="${c.size_bytes}">
+              <div class="size-bar-cell">
+                <span style="min-width:68px;font-weight:600;">${escHtml(c.size_human)}</span>
+                <div class="mini-bar"><span style="width:${Math.min(100, c.pct_of_parent)}%;background:${col};"></span></div>
+              </div>
+            </td>
+            <td data-value="${c.pct_of_parent}">${c.pct_of_parent}%</td>
+            <td data-value="${c.file_count}">${c.file_count.toLocaleString()}</td>
+            <td data-value="${c.age_days}">${c.age_days}</td>
+            <td style="white-space:nowrap;">
+              ${c.is_dir ? '<button type="button" class="btn btn-ghost btn-sm act-dive">Dive</button> ' : ''}
+              <button type="button" class="btn btn-ghost btn-sm act-stage ${inTray ? 'btn-staged' : ''}">${inTray ? '✓ In Tray' : '+ Tray'}</button>
+            </td>
+          </tr>`;
+      }).join('');
+
+      dirBody.querySelectorAll('tr').forEach((tr) => {
+        const item = filtered[Number(tr.dataset.row)];
+        const activateRow = () => {
+          selectNode(item);
+          if (item.is_dir) {
+            loadExplore(state.activeScanId, item.path);
+          }
+          document.getElementById('vizContainer')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        };
+        tr.addEventListener('click', (e) => {
+          if (e.target.closest('button')) return;
+          activateRow();
+        });
+        tr.querySelector('.act-dive')?.addEventListener('click', () => {
+          selectNode(item);
+          loadExplore(state.activeScanId, item.path);
+          document.getElementById('vizContainer')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+        tr.querySelector('.act-stage')?.addEventListener('click', () => {
+          toggleStage(item);
+        });
+      });
+    }
+    document.getElementById('filterInput').addEventListener('input', () => {
+      if (state.exploreData) renderDirTable(state.exploreData.children || []);
+    });
+
+    // Heavy & Dusty Giants Tab
+    async function loadHeavyTab() {
+      if (!state.activeScanId) return;
+      const d = state.heavyData || await api(`/api/v1/scans/${encodeURIComponent(state.activeScanId)}/heavy`);
+      const renderRows = (list, targetId) => {
+        const tb = document.getElementById(targetId);
+        tb.innerHTML = (list || []).map((f, idx) => {
+          const inTray = state.staged.has(f.path);
+          return `
+          <tr class="${inTray ? 'row-staged' : ''}">
+            <td style="word-break:break-all;"><strong>${escHtml(f.name)}</strong><span class="tray-inline-tag ${inTray ? '' : 'hidden'}">In Tray</span><div class="muted" style="font-size:0.74rem;">${escHtml(f.path)}</div></td>
+            <td style="white-space:nowrap;font-weight:700;color:var(--gold-soft);">${escHtml(f.size_human)}</td>
+            <td style="white-space:nowrap;">${f.age_days} d</td>
+            <td style="white-space:nowrap;"><button type="button" class="btn btn-ghost btn-sm ${inTray ? 'btn-staged' : ''}" data-hidx="${idx}" data-stage-path="${escHtml(f.path)}">${inTray ? '✓ In Tray' : '+ Tray'}</button></td>
+          </tr>`;
+        }).join('') || '<tr><td colspan="4" class="muted">No items found.</td></tr>';
+        tb.querySelectorAll('button[data-hidx]').forEach((b) => {
+          b.addEventListener('click', () => toggleStage(list[Number(b.dataset.hidx)]));
+        });
+      };
+      renderRows(d.top_files, 'topFilesBody');
+      renderRows(d.dusty_giants, 'dustyBody');
+    }
+
+    // Bloat Hunter Tab
+    async function loadBloatTab() {
+      if (!state.activeScanId) return;
+      const d = await api(`/api/v1/scans/${encodeURIComponent(state.activeScanId)}/bloat`);
+      document.getElementById('bloatSummaryBadge').textContent = `${d.hotspot_count} hotspots · ${d.reclaimable_human} reclaimable (${d.safe_cache_human} safe cache)`;
+      const tb = document.getElementById('bloatBody');
+      tb.innerHTML = (d.hotspots || []).map((h, idx) => {
+        const badgeCls = h.safety === 'safe_cache' ? 'ok' : (h.safety === 'managed_by_roshi' ? 'gold' : 'warn');
+        const label = h.safety === 'safe_cache' ? 'Safe Cache' : (h.safety === 'managed_by_roshi' ? 'Roshi Managed' : 'Review First');
+        const inTray = state.staged.has(h.path);
+        return `
+          <tr class="${inTray ? 'row-staged' : ''}">
+            <td style="word-break:break-all;"><strong>${escHtml(h.name)}</strong><span class="tray-inline-tag ${inTray ? '' : 'hidden'}">In Tray</span><div class="muted" style="font-size:0.74rem;">${escHtml(h.path)}</div></td>
+            <td>${escHtml(h.bloat_type)}</td>
+            <td><span class="badge ${badgeCls}">${label}</span></td>
+            <td style="font-weight:700;color:var(--gold-soft);white-space:nowrap;">${escHtml(h.size_human)}</td>
+            <td class="muted" style="font-size:0.79rem;">${escHtml(h.reason)}</td>
+            <td style="white-space:nowrap;">${h.safety !== 'managed_by_roshi' ? `<button type="button" class="btn btn-ghost btn-sm ${inTray ? 'btn-staged' : ''}" data-bidx="${idx}" data-stage-path="${escHtml(h.path)}">${inTray ? '✓ In Tray' : '+ Tray'}</button>` : '<span class="muted">—</span>'}</td>
+          </tr>`;
+      }).join('') || '<tr><td colspan="6" class="muted">No major bloat hotspots found above threshold.</td></tr>';
+      tb.querySelectorAll('button[data-bidx]').forEach((b) => {
+        b.addEventListener('click', () => toggleStage(d.hotspots[Number(b.dataset.bidx)]));
+      });
+    }
+    document.getElementById('reloadBloatBtn').addEventListener('click', loadBloatTab);
+
+    // Duplicates Tab (Instant Zero-Disk-I/O Snapshot Metadata)
+    document.getElementById('runDupBtn').addEventListener('click', async () => {
+      if (!state.activeScanId) return;
+      const minMb = Number(document.getElementById('dupMinMb').value) || 5;
+      const matchMode = document.getElementById('dupMatchMode')?.value || 'name_size';
+      const st = document.getElementById('dupStatus');
+      st.textContent = 'Querying saved SQLite snapshot metadata (0 disk reads)...';
+      const d = await api(`/api/v1/scans/${encodeURIComponent(state.activeScanId)}/duplicates?min_size_mb=${minMb}&match_mode=${encodeURIComponent(matchMode)}&verify_sha256=false`);
+      st.innerHTML = `<span class="badge ok">0 Disk Reads · Snapshot Metadata</span> &nbsp;Found <strong>${d.group_count}</strong> duplicate group(s) wasting <strong style="color:var(--amber);">${escHtml(d.total_wasted_human)}</strong> (${Number(d.files_checked || 0).toLocaleString()} snapshot files indexed).`;
+      const box = document.getElementById('dupGroups');
+      box.innerHTML = (d.groups || []).map((g, gi) => `
+        <div class="panel" style="margin-bottom:0.7rem;padding:0.8rem;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.45rem;">
+            <strong style="color:var(--gold-soft);">${g.count} matching copies · ${escHtml(g.size_human)} each</strong>
+            <div style="display:flex;gap:0.4rem;align-items:center;">
+              <span class="badge ${g.confidence === 'high' ? 'ok' : 'gold'}">${escHtml(g.match_label || 'Metadata Match')}</span>
+              <span class="badge warn">Wasted: ${escHtml(g.wasted_human)}</span>
+            </div>
+          </div>
+          ${g.files.map((fp, fi) => {
+            const inTray = state.staged.has(fp);
+            return `
+            <div class="dup-file-row ${inTray ? 'row-staged' : ''}" style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;padding:0.28rem 0.4rem;border-radius:6px;font-size:0.8rem;border-top:1px solid rgba(255,255,255,0.06);">
+              <span style="word-break:break-all;">${fi === 0 ? '<span class="badge ok">Keep</span> ' : ''}${escHtml(fp)}<span class="tray-inline-tag ${inTray ? '' : 'hidden'}">In Tray</span></span>
+              ${fi > 0 ? `<button type="button" class="btn btn-ghost btn-sm ${inTray ? 'btn-staged' : ''}" data-dup="${gi}:${fi}" data-stage-path="${escHtml(fp)}">${inTray ? '✓ In Tray' : '+ Tray'}</button>` : ''}
+            </div>`;
+          }).join('')}
+        </div>`).join('') || '<div class="muted">No matching duplicate files found above threshold in this snapshot.</div>';
+
+      box.querySelectorAll('button[data-dup]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const [gi, fi] = b.dataset.dup.split(':').map(Number);
+          const g = d.groups[gi];
+          const fp = g.files[fi];
+          toggleStage({ path: fp, name: fp.split(/[\\/]/).pop(), size_bytes: g.size_bytes, size_human: g.size_human, is_dir: false });
+        });
+      });
+    });
+
+    // Hosting Tab
+    async function loadHostingTab() {
+      const h = await api('/api/v1/hosting');
+      const isLan = h.mode === 'intranet';
+      document.getElementById('hostingBadge').textContent = isLan ? 'INTRANET (LAN)' : 'LOCAL ONLY';
+      document.getElementById('hostingBadge').className = `badge ${isLan ? 'warn' : 'ok'}`;
+      document.getElementById('hostingModeTag').textContent = isLan ? 'INTRANET (LAN)' : 'LOCAL ONLY';
+      document.getElementById('hostingModeTag').className = `badge ${isLan ? 'warn' : 'ok'}`;
+      document.getElementById('toggleHostingBtn').textContent = isLan ? 'Switch to Local Only' : 'Enable Intranet (LAN)';
+      document.getElementById('hostingTokenInfo').textContent = h.token_configured ? `Bearer Token: ${h.token_preview}` : 'No LAN token needed in local-only mode';
+      document.getElementById('hostingUrlsBox').innerHTML =
+        `Canonical URL: <code>${escHtml(h.canonical_url)}</code>` +
+        (h.intranet_urls && h.intranet_urls.length ? ` &bull; LAN: <code>${escHtml(h.intranet_urls.join(', '))}</code>` : '');
+    }
+
+    document.getElementById('toggleHostingBtn').addEventListener('click', async () => {
+      const cur = await api('/api/v1/hosting');
+      const nextAction = cur.mode === 'intranet' ? 'disable_intranet' : 'enable_intranet';
+      await api('/api/v1/hosting', { method: 'POST', body: JSON.stringify({ action: nextAction }) });
+      await loadHostingTab();
+    });
+    document.getElementById('rotateTokenBtn').addEventListener('click', async () => {
+      await api('/api/v1/hosting', { method: 'POST', body: JSON.stringify({ action: 'rotate_token' }) });
+      await loadHostingTab();
+    });
+
+    window.addEventListener('resize', () => { if (state.exploreData) renderActiveViz(); });
+
+    // Lightweight background reconnect & live sync watcher (0% CPU when hidden; auto-attaches external MCP scans & daemon restarts)
+    function startConnectionWatcher() {
+      if (state._syncTimer) clearInterval(state._syncTimer);
+      state._syncTimer = setInterval(async () => {
+        if (document.visibilityState === 'hidden' || !state.serverOnline || state.pollTimer) return;
+        try {
+          const d = await api('/api/v1/scans');
+          if (d.boot_id && state.serverBootId && d.boot_id !== state.serverBootId) {
+            state.serverBootId = d.boot_id;
+            setConnectionStatus('reconnected', 'Reconnected');
+            setTimeout(() => { if (state.serverOnline) setConnectionStatus('connected', 'Connected'); }, 3000);
+            showToast('<strong>MCP daemon refreshed.</strong> Reconnected to live state.', { tone: 'toast-ok', durationMs: 3200 });
+            await reconnectSync();
+            return;
+          }
+          if (d.boot_id) state.serverBootId = d.boot_id;
+          const active = d.active_scans || [];
+          if (active.length > 0 && !currentActiveScanId) {
+            showScanProgress(active[0]);
+            startPolling(active[0].scan_id);
+            state.activeScanId = active[0].scan_id;
+            state.currentPath = active[0].root_path || null;
+            await loadLiveExplore(active[0].scan_id, null);
+          }
+          renderResumableScans(d.resumable_scans || []);
+        } catch (_e) {}
+      }, 4000);
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          reconnectSync();
+        }
+      });
+      window.addEventListener('online', () => { reconnectSync(); });
+    }
+
+    // Bootstrap initial load (restore view state across browser/MCP refreshes, volumes first so ~ default is ready)
+    (async () => {
+      const saved = loadUiSession();
+      if (saved) {
+        if (saved.activeScanId) state.activeScanId = saved.activeScanId;
+        if (saved.currentPath) state.currentPath = saved.currentPath;
+        if (saved.massScale) {
+          state.massScale = saved.massScale;
+          const sc = document.getElementById('scaleSelect');
+          if (sc) sc.value = saved.massScale;
+        }
+        if (saved.vizMode && ['gravity', 'treemap', 'sunburst'].includes(saved.vizMode)) {
+          state.vizMode = saved.vizMode;
+          document.querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.viz === state.vizMode));
+          document.getElementById('gravityCanvas').classList.toggle('hidden', state.vizMode !== 'gravity');
+          document.getElementById('gravityHud').classList.toggle('hidden', state.vizMode !== 'gravity');
+          document.getElementById('gravityHint').classList.toggle('hidden', state.vizMode !== 'gravity');
+          document.getElementById('treemapCanvas').classList.toggle('hidden', state.vizMode !== 'treemap');
+          document.getElementById('sunburstSvg').classList.toggle('hidden', state.vizMode !== 'sunburst');
+        }
+      }
+      try {
+        await loadVolumes();
+        await Promise.all([loadScans(true), loadHostingTab()]);
+      } catch (_e) {
+        markDisconnected();
+      }
+      startConnectionWatcher();
+    })();
+  </script>
+</body>
+</html>

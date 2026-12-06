@@ -1,0 +1,13 @@
+{
+  "name": "roshi-disk-space-mcp",
+  "version": "0.1.0",
+  "description": "100% offline Gravity-Well disk analyzer, Treemap/Sunburst explorer & safe Recycle Bin cleanup MCP.",
+  "author": {
+    "name": "RIAEvangelist (Roshi)",
+    "email": "flashevangelist@gmail.com"
+  },
+  "repository": "https://github.com/RIAEvangelist/roshi-disk-space-mcp",
+  "homepage": "https://riaevangelist.github.io/roshi-disk-space-mcp/",
+  "license": "MIT",
+  "mcpServers": "./.mcp.json"
+}
