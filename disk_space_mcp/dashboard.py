@@ -490,7 +490,26 @@ class DiskSpaceDashboardServer:
         return Handler
 
     def start(self, blocking: bool = True) -> None:
-        self._httpd = ThreadingHTTPServer((self.host, self.port), self._make_handler())
+        from .hosting import LOCAL_HOSTNAME as _LAN_CANON_HOST, get_effective_bearer_token
+        from .lan_share import wrap_handler_with_lan_share
+
+        def _lan_state(_h: Any) -> dict[str, Any]:
+            hc = load_hosting_config(self.store.state_dir)
+            tok = str(get_effective_bearer_token(self.store.state_dir) or hc.get("bearer_token") or "").strip()
+            return {
+                "intranet_enabled": str(hc.get("mode") or "local_only") == "intranet" or self.host in ("0.0.0.0", "::"),
+                "require_auth": bool(hc.get("require_auth", True)),
+                "bearer_token": tok,
+                "port": int(self.port),
+            }
+
+        wrapped_handler = wrap_handler_with_lan_share(
+            self._make_handler(),
+            service_name="Roshi's Disk Space Analyzer",
+            local_hostname=_LAN_CANON_HOST,
+            get_state_fn=_lan_state,
+        )
+        self._httpd = ThreadingHTTPServer((self.host, self.port), wrapped_handler)
         self._httpd.daemon_threads = True
         cfg = load_hosting_config(self.store.state_dir)
         register_with_server_manager(
