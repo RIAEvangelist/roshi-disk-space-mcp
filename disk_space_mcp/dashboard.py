@@ -509,7 +509,12 @@ class DiskSpaceDashboardServer:
             local_hostname=_LAN_CANON_HOST,
             get_state_fn=_lan_state,
         )
-        self._httpd = ThreadingHTTPServer((self.host, self.port), wrapped_handler)
+        from .lan_share import bind_http_server_with_fallback
+
+        self._httpd, actual_port, _fell_back = bind_http_server_with_fallback(
+            ThreadingHTTPServer, self.host, self.port, wrapped_handler
+        )
+        self.port = actual_port
         self._httpd.daemon_threads = True
         cfg = load_hosting_config(self.store.state_dir)
         register_with_server_manager(
