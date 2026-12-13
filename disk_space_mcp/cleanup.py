@@ -22,7 +22,7 @@ import urllib.parse
 from pathlib import Path
 from typing import Any
 
-from .store import ScanStore, default_state_dir, format_bytes
+from .store import ScanStore, _norm_path, _path_key, default_state_dir, format_bytes
 
 _ROSHI_VAULT_NAMES = {
     "roshirecordings",
@@ -304,6 +304,96 @@ def _permanent_delete(target: Path) -> tuple[bool, str]:
     return (False, f"Directory still exists after deletion attempt: {raw_path}")
 
 
+def compute_post_cleanup_rescan_roots(
+    removed_paths: list[str],
+    partial_paths: list[str] | None = None,
+) -> list[str]:
+    """Return the highest independent existing directories with no deleted parent dir.
+
+    Rules:
+      1. For each deleted path, walk up to its nearest existing directory that is neither
+         deleted itself nor inside any deleted ancestor directory.
+      2. For any partially-cleaned directory that still exists, start at that directory
+         itself (unless it has a deleted ancestor, in which case walk up above it).
+      3. Collapse nested directories so if directory A is an ancestor of directory B,
+         only A is kept — leaving only the highest independent roots to rescan.
+    """
+    deleted_keys: set[str] = set()
+    for rp in removed_paths:
+        s = str(rp or "").strip()
+        if s:
+            deleted_keys.add(_path_key(s))
+
+    sep = "\\" if os.name == "nt" else "/"
+
+    def _is_same_or_inside(child_key: str, ancestor_key: str) -> bool:
+        if child_key == ancestor_key:
+            return True
+        prefix = ancestor_key if ancestor_key.endswith(sep) else (ancestor_key + sep)
+        return child_key.startswith(prefix)
+
+    def _has_deleted_self_or_ancestor(path_obj: Path) -> bool:
+        pk = _path_key(str(path_obj))
+        for dk in deleted_keys:
+            if _is_same_or_inside(pk, dk):
+                return True
+        return False
+
+    candidates: dict[str, Path] = {}
+
+    def _add_nearest_surviving(start_dir: Path) -> None:
+        cur = start_dir
+        guard = 0
+        while guard < 128:
+            guard += 1
+            if cur.exists() and cur.is_dir() and not _has_deleted_self_or_ancestor(cur):
+                norm = _norm_path(str(cur))
+                candidates[_path_key(norm)] = Path(norm)
+                return
+            parent = cur.parent
+            if parent == cur:
+                if cur.exists() and cur.is_dir():
+                    norm = _norm_path(str(cur))
+                    candidates[_path_key(norm)] = Path(norm)
+                return
+            cur = parent
+
+    for rp in removed_paths:
+        s = str(rp or "").strip()
+        if not s:
+            continue
+        p = Path(s).expanduser()
+        try:
+            p = p.resolve()
+        except OSError:
+            pass
+        _add_nearest_surviving(p.parent)
+
+    for pp in (partial_paths or []):
+        s = str(pp or "").strip()
+        if not s:
+            continue
+        p = Path(s).expanduser()
+        try:
+            p = p.resolve()
+        except OSError:
+            pass
+        _add_nearest_surviving(p if p.is_dir() else p.parent)
+
+    if not candidates:
+        return []
+
+    # Sort shallowest (fewest path parts) first so higher directories always subsume descendants
+    ordered = sorted(candidates.items(), key=lambda kv: (len(kv[1].parts), kv[0]))
+    independent: list[tuple[str, str]] = []
+    for ck, cpath in ordered:
+        if any(_is_same_or_inside(ck, kept_k) for kept_k, _ in independent):
+            continue
+        independent.append((ck, _norm_path(str(cpath))))
+
+    return [p for _, p in independent]
+
+
 def _append_audit(entry: dict[str, Any], state_dir: Path | None = None) -> None:
     base = (state_dir or default_state_dir()).expanduser().resolve()
     base.mkdir(parents=True, exist_ok=True)
@@ -411,6 +501,7 @@ def cleanup_paths(
 
     # Execute verified cleanup
     removed_paths: list[str] = []
+    partial_paths: list[str] = []
     reclaimed_actual = 0
     errors: list[dict[str, str]] = []
     for item in items:
@@ -425,6 +516,10 @@ def cleanup_paths(
             reclaimed_actual += int(item["size_bytes"])
         else:
             errors.append({"path": item["path"], "error": msg})
+            if tp.exists() and tp.is_dir():
+                partial_paths.append(item["path"])
+
+    rescan_roots = compute_post_cleanup_rescan_roots(removed_paths, partial_paths=partial_paths)
 
     if removed_paths and store is not None:
         store.remove_paths_from_scans(removed_paths)
@@ -436,6 +531,7 @@ def cleanup_paths(
         "reclaimed_bytes": reclaimed_actual,
         "reclaimed_human": format_bytes(reclaimed_actual),
         "removed_paths": removed_paths,
+        "rescan_roots": rescan_roots,
         "errors": errors,
     }
     _append_audit(audit_entry, state_dir=state_dir)
@@ -454,6 +550,7 @@ def cleanup_paths(
         "error_count": len(errors),
         "reclaimed_bytes": reclaimed_actual,
         "reclaimed_human": format_bytes(reclaimed_actual),
+        "rescan_roots": rescan_roots,
         "items": items,
         "errors": errors,
     }

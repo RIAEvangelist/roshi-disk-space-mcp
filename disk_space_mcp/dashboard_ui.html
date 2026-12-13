@@ -230,9 +230,84 @@
       header::after { display: none; }
     }
 
-    /* Main Explorer Split: Stage + Inspector */
-    .stage-grid { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 1rem; align-items: start; }
-    @media (max-width: 1020px) { .stage-grid { grid-template-columns: 1fr; } }
+    /* Main Explorer Split: Stage + Resizable/Collapsible Inspector + Theater & Fullscreen Modes */
+    .stage-grid {
+      --inspector-w: 330px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 10px var(--inspector-w);
+      gap: 0.45rem;
+      align-items: start;
+    }
+    .stage-grid[data-inspector-collapsed="true"] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .stage-grid[data-inspector-collapsed="true"] .pane-resizer,
+    .stage-grid[data-inspector-collapsed="true"] .inspector-box {
+      display: none;
+    }
+    .pane-resizer {
+      width: 10px; align-self: stretch; cursor: col-resize; position: relative;
+      border-radius: 999px; outline: none;
+    }
+    .pane-resizer::after {
+      content: ""; position: absolute; top: 18px; bottom: 18px; left: 4px; width: 2px;
+      border-radius: 999px; background: rgba(56, 189, 248, 0.22);
+      transition: background 0.16s ease, box-shadow 0.16s ease;
+    }
+    .pane-resizer:hover::after,
+    .pane-resizer:focus-visible::after,
+    body.is-resizing .pane-resizer::after {
+      background: var(--gold-soft);
+      box-shadow: 0 0 12px rgba(242, 207, 131, 0.55);
+    }
+    body.is-resizing { user-select: none; cursor: col-resize; }
+    @media (max-width: 1020px) {
+      .stage-grid { grid-template-columns: 1fr; }
+      .pane-resizer { display: none; }
+    }
+
+    /* Theater Mode: expands chart observatory across full viewport width & tall cinematic height */
+    body[data-view-mode="theater"] main { max-width: none; padding: 0.75rem 1rem 4rem; }
+    body[data-view-mode="theater"] #volumesGrid,
+    body[data-view-mode="theater"] .scan-bar { display: none; }
+    body[data-view-mode="theater"] .stage-grid { grid-template-columns: minmax(0, 1fr); }
+    body[data-view-mode="theater"] .pane-resizer,
+    body[data-view-mode="theater"] .inspector-box { display: none; }
+    body[data-view-mode="theater"] #stagePanel .viz-wrap { height: calc(100vh - 205px); min-height: 540px; }
+
+    /* Immersive Fullscreen Mode (works both via native Fullscreen API and CSS fallback) */
+    body[data-view-mode="fullscreen"] { overflow: hidden; }
+    #stagePanel:fullscreen,
+    #stagePanel.is-immersive-fullscreen {
+      position: fixed; inset: 0; z-index: 95; width: 100vw; height: 100vh;
+      margin: 0; border-radius: 0; border: none;
+      background: #040914;
+      display: flex; flex-direction: column;
+      padding: 0.85rem 1.15rem 0.65rem;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+    #stagePanel:fullscreen .viz-wrap,
+    #stagePanel.is-immersive-fullscreen .viz-wrap {
+      flex: 1 1 auto; min-height: 0; height: auto;
+    }
+    #stagePanel:fullscreen .viz-legend-bar,
+    #stagePanel.is-immersive-fullscreen .viz-legend-bar {
+      flex: none;
+    }
+    .btn-mode-active {
+      background: rgba(212, 168, 83, 0.22) !important;
+      border-color: var(--border-gold) !important;
+      color: var(--gold-soft) !important;
+      font-weight: 700 !important;
+    }
+    .exit-fs-pill {
+      background: rgba(248, 113, 113, 0.2) !important;
+      border-color: rgba(248, 113, 113, 0.62) !important;
+      color: #fecaca !important;
+      font-weight: 700 !important;
+    }
+    .exit-fs-pill:hover { background: rgba(248, 113, 113, 0.34) !important; }
 
     .breadcrumbs {
       display: flex; align-items: center; gap: 0.3rem; flex-wrap: wrap;
@@ -554,8 +629,8 @@
 
     <!-- TAB 1: GRAVITY WELL & MAPS -->
     <section id="tab-explore">
-      <div class="stage-grid">
-        <div class="panel">
+      <div id="stageGrid" class="stage-grid">
+        <div id="stagePanel" class="panel">
           <div class="viz-toolbar">
             <div id="breadcrumbs" class="breadcrumbs"></div>
             <div style="display:flex;gap:0.45rem;align-items:center;flex-wrap:wrap;">
@@ -570,6 +645,9 @@
                 <option value="log">Log Mass</option>
                 <option value="linear">Linear Mass</option>
               </select>
+              <button type="button" id="toggleInspectorBtn" class="btn btn-ghost btn-sm hidden" title="Restore Mass Inspector panel">◧ Inspector</button>
+              <button type="button" id="theaterModeBtn" class="btn btn-ghost btn-sm" title="Toggle Theater Mode (T)" aria-pressed="false">⛶ Theater</button>
+              <button type="button" id="fullscreenModeBtn" class="btn btn-ghost btn-sm" title="Toggle Immersive Fullscreen (F)" aria-pressed="false">⤢ Fullscreen</button>
             </div>
           </div>
 
@@ -608,9 +686,18 @@
           </div>
         </div>
 
+        <div id="inspectorResizer" class="pane-resizer" role="separator" aria-orientation="vertical" aria-label="Resize Mass Inspector panel" tabindex="0" title="Drag to resize · Double-click to reset"></div>
+
         <!-- Inspector Sidebar -->
-        <aside class="panel inspector-box" aria-label="Selected item inspector">
-          <h2><span>Mass Inspector</span><span style="display:inline-flex;gap:0.35rem;align-items:center;"><span id="inspTrayBadge" class="badge err hidden">IN TRAY</span><span id="inspBadge" class="badge">Ready</span></span></h2>
+        <aside id="inspectorPanel" class="panel inspector-box" aria-label="Selected item inspector">
+          <h2>
+            <span>Mass Inspector</span>
+            <span style="display:inline-flex;gap:0.35rem;align-items:center;">
+              <span id="inspTrayBadge" class="badge err hidden">IN TRAY</span>
+              <span id="inspBadge" class="badge">Ready</span>
+              <button type="button" id="collapseInspectorBtn" class="btn btn-ghost btn-sm" style="padding:0.15rem 0.42rem;font-size:0.74rem;" title="Minimize Mass Inspector" aria-label="Minimize Mass Inspector">»</button>
+            </span>
+          </h2>
           <div id="inspectorEmpty" class="muted" style="font-size:0.84rem;line-height:1.5;">
             Select any planet/mass in the Gravity Well, Treemap, Sunburst, or table below to inspect exact size, age, path, open in Explorer, or stage for cleanup.
           </div>
@@ -861,6 +948,7 @@ python run_cli.py open-dashboard</pre>
       animRaf: null,
       serverBootId: null,
       serverOnline: true,
+      postCleanupScanQueue: [],
       _reconnectTimer: null,
       _syncTimer: null,
       _toastTimer: null,
@@ -1502,6 +1590,17 @@ python run_cli.py open-dashboard</pre>
               state.activeScanId = scanId;
               document.getElementById('scanSelect').value = scanId;
               await loadExplore(scanId, state.currentPath, true);
+              if (state.postCleanupScanQueue && state.postCleanupScanQueue.length > 0) {
+                const nextRoot = state.postCleanupScanQueue.shift();
+                if (nextRoot) {
+                  showToast(
+                    `<strong>Post-cleanup rescan:</strong> scanning next independent folder <code>${escHtml(nextRoot)}</code>` +
+                    (state.postCleanupScanQueue.length ? ` <span class="muted">(+${state.postCleanupScanQueue.length} queued)</span>` : ''),
+                    { tone: 'toast-info', durationMs: 3600 }
+                  );
+                  await startScan(nextRoot);
+                }
+              }
             }
           }
         } catch (_e) {}
@@ -1591,10 +1690,10 @@ python run_cli.py open-dashboard</pre>
       return Math.sqrt(b);
     }
 
-    function renderActiveViz() {
+    function renderActiveViz(preserveLayout = false) {
       if (state.animRaf) { cancelAnimationFrame(state.animRaf); state.animRaf = null; }
       if (!state.exploreData) return;
-      if (state.vizMode === 'gravity') renderGravityWell();
+      if (state.vizMode === 'gravity') renderGravityWell(preserveLayout);
       else if (state.vizMode === 'treemap') renderTreemap();
       else renderSunburst();
     }
@@ -3117,19 +3216,41 @@ python run_cli.py open-dashboard</pre>
           method: 'POST',
           body: JSON.stringify({ paths, mode, dry_run: false, confirm: true }),
         });
+        const rescanRoots = Array.isArray(res.rescan_roots) ? res.rescan_roots.filter(Boolean) : [];
         if (res.status === 'partial') {
           msg.style.color = '#fbbf24';
           msg.textContent = `Partially cleaned ${res.removed_count} item(s) (${res.reclaimed_human}), but ${res.error_count} failed: ${res.error || ''}`;
           btn.disabled = false;
+          await loadVolumes();
+          if (rescanRoots.length > 0) {
+            state.postCleanupScanQueue = rescanRoots.slice(1);
+            await startScan(rescanRoots[0]);
+          }
         } else {
           msg.style.color = '#34d399';
-          msg.textContent = `Cleaned ${res.removed_count} item(s) · Reclaimed ${res.reclaimed_human}!`;
+          const rootNote = rescanRoots.length
+            ? ` · Rescanning ${rescanRoots.length === 1 ? rescanRoots[0] : `${rescanRoots.length} independent directories`}...`
+            : '';
+          msg.textContent = `Cleaned ${res.removed_count} item(s) · Reclaimed ${res.reclaimed_human}!${rootNote}`;
           state.staged.clear();
           renderTray();
           syncAllStagedUI();
           await loadVolumes();
-          if (state.activeScanId) await loadExplore(state.activeScanId, state.currentPath, true);
-          setTimeout(() => { cleanupDialog.close('done'); btn.disabled = false; }, 900);
+          setTimeout(async () => {
+            cleanupDialog.close('done');
+            btn.disabled = false;
+            if (rescanRoots.length > 0) {
+              state.postCleanupScanQueue = rescanRoots.slice(1);
+              showToast(
+                `<strong>Tray dumped (${escHtml(res.reclaimed_human)} freed).</strong> Rescanning highest independent ${rescanRoots.length === 1 ? 'directory' : 'directories'}: <code>${escHtml(rescanRoots[0])}</code>` +
+                (state.postCleanupScanQueue.length ? ` <span class="muted">(+${state.postCleanupScanQueue.length} more queued)</span>` : ''),
+                { tone: 'toast-ok', durationMs: 4500 }
+              );
+              await startScan(rescanRoots[0]);
+            } else if (state.activeScanId) {
+              await loadExplore(state.activeScanId, state.currentPath, true);
+            }
+          }, 750);
         }
       } catch (err) {
         msg.style.color = '#f87171';
@@ -3343,7 +3464,254 @@ python run_cli.py open-dashboard</pre>
       await loadHostingTab();
     });
 
-    window.addEventListener('resize', () => { if (state.exploreData) renderActiveViz(); });
+    // =========================================================================
+    // STUDIO LAYOUT CONTROLS: Resizable/Minimizable Inspector, Theater & Fullscreen
+    // =========================================================================
+    const LAYOUT_STORAGE_KEY = 'roshi_disk_layout_v1';
+    const layoutState = {
+      inspectorWidth: 330,
+      inspectorCollapsed: false,
+      viewMode: 'normal', // 'normal' | 'theater' | 'fullscreen'
+      preTheaterCollapsed: false,
+      preFsViewMode: 'normal',
+      usingCssFullscreen: false,
+    };
+
+    function loadLayoutPrefs() {
+      try {
+        const raw = localStorage.getItem(LAYOUT_STORAGE_KEY);
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        if (p && typeof p.inspectorWidth === 'number') {
+          layoutState.inspectorWidth = Math.max(240, Math.min(520, Math.round(p.inspectorWidth)));
+        }
+        if (p && typeof p.inspectorCollapsed === 'boolean') {
+          layoutState.inspectorCollapsed = p.inspectorCollapsed;
+        }
+      } catch (_e) {}
+    }
+
+    function saveLayoutPrefs() {
+      try {
+        localStorage.setItem(LAYOUT_STORAGE_KEY, JSON.stringify({
+          inspectorWidth: layoutState.inspectorWidth,
+          inspectorCollapsed: layoutState.inspectorCollapsed,
+        }));
+      } catch (_e) {}
+    }
+
+    let _vizResizeRaf = null;
+    function scheduleVizResizeRedraw() {
+      if (_vizResizeRaf) cancelAnimationFrame(_vizResizeRaf);
+      _vizResizeRaf = requestAnimationFrame(() => {
+        _vizResizeRaf = null;
+        if (state.exploreData) renderActiveViz(true);
+      });
+    }
+
+    function applyLayoutState() {
+      const grid = document.getElementById('stageGrid');
+      const stagePanel = document.getElementById('stagePanel');
+      const toggleInspBtn = document.getElementById('toggleInspectorBtn');
+      const theaterBtn = document.getElementById('theaterModeBtn');
+      const fsBtn = document.getElementById('fullscreenModeBtn');
+
+      const isTheater = layoutState.viewMode === 'theater';
+      const isFs = layoutState.viewMode === 'fullscreen';
+
+      document.body.dataset.viewMode = isTheater ? 'theater' : (isFs ? 'fullscreen' : 'normal');
+      if (grid) {
+        grid.style.setProperty('--inspector-w', `${layoutState.inspectorWidth}px`);
+        grid.dataset.inspectorCollapsed = (layoutState.inspectorCollapsed || isTheater || isFs) ? 'true' : 'false';
+      }
+      if (stagePanel) {
+        stagePanel.classList.toggle('is-immersive-fullscreen', isFs && layoutState.usingCssFullscreen);
+      }
+      if (toggleInspBtn) {
+        toggleInspBtn.classList.toggle('hidden', !(layoutState.inspectorCollapsed && !isTheater && !isFs));
+      }
+      if (theaterBtn) {
+        theaterBtn.classList.toggle('btn-mode-active', isTheater);
+        theaterBtn.setAttribute('aria-pressed', String(isTheater));
+        theaterBtn.textContent = isTheater ? '✕ Exit Theater' : '⛶ Theater';
+        theaterBtn.classList.toggle('hidden', isFs);
+      }
+      if (fsBtn) {
+        fsBtn.classList.toggle('exit-fs-pill', isFs);
+        fsBtn.setAttribute('aria-pressed', String(isFs));
+        fsBtn.textContent = isFs ? '✕ Exit Fullscreen' : '⤢ Fullscreen';
+      }
+      scheduleVizResizeRedraw();
+    }
+
+    function setInspectorCollapsed(collapsed) {
+      layoutState.inspectorCollapsed = !!collapsed;
+      saveLayoutPrefs();
+      applyLayoutState();
+    }
+
+    function toggleTheaterMode() {
+      if (layoutState.viewMode === 'fullscreen') {
+        exitFullscreenMode();
+      }
+      if (layoutState.viewMode === 'theater') {
+        layoutState.viewMode = 'normal';
+        layoutState.inspectorCollapsed = layoutState.preTheaterCollapsed;
+      } else {
+        layoutState.preTheaterCollapsed = layoutState.inspectorCollapsed;
+        layoutState.viewMode = 'theater';
+      }
+      applyLayoutState();
+    }
+
+    function enterFullscreenMode() {
+      const stagePanel = document.getElementById('stagePanel');
+      if (!stagePanel) return;
+      layoutState.preFsViewMode = layoutState.viewMode === 'theater' ? 'theater' : 'normal';
+      layoutState.viewMode = 'fullscreen';
+      // Activate edge-to-edge CSS immersive fullscreen immediately so embedded webviews never stall
+      layoutState.usingCssFullscreen = true;
+      applyLayoutState();
+      // Also request native browser fullscreen when supported; fullscreenchange syncs cleanly if granted
+      if (document.fullscreenEnabled !== false && typeof stagePanel.requestFullscreen === 'function') {
+        try {
+          const p = stagePanel.requestFullscreen();
+          if (p && typeof p.then === 'function') {
+            p.then(() => {
+              if (document.fullscreenElement === stagePanel) {
+                layoutState.usingCssFullscreen = false;
+                applyLayoutState();
+              }
+            }).catch(() => {});
+          }
+        } catch (_err) {}
+      }
+    }
+
+    async function exitFullscreenMode() {
+      const wasNative = document.fullscreenElement != null;
+      layoutState.usingCssFullscreen = false;
+      layoutState.viewMode = layoutState.preFsViewMode || 'normal';
+      applyLayoutState();
+      if (wasNative && typeof document.exitFullscreen === 'function') {
+        try { await document.exitFullscreen(); } catch (_err) {}
+      }
+    }
+
+    function toggleFullscreenMode() {
+      if (layoutState.viewMode === 'fullscreen' || document.fullscreenElement) {
+        exitFullscreenMode();
+      } else {
+        enterFullscreenMode();
+      }
+    }
+
+    document.getElementById('collapseInspectorBtn')?.addEventListener('click', () => setInspectorCollapsed(true));
+    document.getElementById('toggleInspectorBtn')?.addEventListener('click', () => setInspectorCollapsed(false));
+    document.getElementById('theaterModeBtn')?.addEventListener('click', toggleTheaterMode);
+    document.getElementById('fullscreenModeBtn')?.addEventListener('click', toggleFullscreenMode);
+
+    document.addEventListener('fullscreenchange', () => {
+      const inNativeFs = document.fullscreenElement === document.getElementById('stagePanel');
+      if (!inNativeFs && layoutState.viewMode === 'fullscreen' && !layoutState.usingCssFullscreen) {
+        layoutState.viewMode = layoutState.preFsViewMode || 'normal';
+        applyLayoutState();
+      } else if (inNativeFs) {
+        layoutState.viewMode = 'fullscreen';
+        layoutState.usingCssFullscreen = false;
+        applyLayoutState();
+      }
+    });
+
+    // Keyboard shortcuts: T = Theater, F = Fullscreen, Esc = Exit CSS fullscreen / Theater
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      const editable = tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable);
+      if (editable || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (document.getElementById('cleanupDialog')?.open) return;
+      if (state.activeTab !== 'explore') return;
+
+      if (e.key === 't' || e.key === 'T') {
+        e.preventDefault();
+        toggleTheaterMode();
+      } else if (e.key === 'f' || e.key === 'F') {
+        e.preventDefault();
+        toggleFullscreenMode();
+      } else if (e.key === 'Escape') {
+        if (layoutState.viewMode === 'fullscreen' && layoutState.usingCssFullscreen) {
+          e.preventDefault();
+          exitFullscreenMode();
+        } else if (layoutState.viewMode === 'theater') {
+          e.preventDefault();
+          toggleTheaterMode();
+        }
+      }
+    });
+
+    // Draggable Mass Inspector splitter + keyboard resize + double-click reset
+    (function setupInspectorResizer() {
+      const resizer = document.getElementById('inspectorResizer');
+      const grid = document.getElementById('stageGrid');
+      if (!resizer || !grid) return;
+      let resizing = false;
+      resizer.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        resizing = true;
+        document.body.classList.add('is-resizing');
+        resizer.setPointerCapture(e.pointerId);
+      });
+      resizer.addEventListener('pointermove', (e) => {
+        if (!resizing) return;
+        const rect = grid.getBoundingClientRect();
+        const newW = Math.max(240, Math.min(520, Math.round(rect.right - e.clientX)));
+        if (newW !== layoutState.inspectorWidth) {
+          layoutState.inspectorWidth = newW;
+          grid.style.setProperty('--inspector-w', `${newW}px`);
+          scheduleVizResizeRedraw();
+        }
+      });
+      const endResize = (e) => {
+        if (!resizing) return;
+        resizing = false;
+        document.body.classList.remove('is-resizing');
+        try { resizer.releasePointerCapture(e.pointerId); } catch (_err) {}
+        saveLayoutPrefs();
+        scheduleVizResizeRedraw();
+      };
+      resizer.addEventListener('pointerup', endResize);
+      resizer.addEventListener('pointercancel', endResize);
+      resizer.addEventListener('dblclick', () => {
+        layoutState.inspectorWidth = 330;
+        saveLayoutPrefs();
+        applyLayoutState();
+      });
+      resizer.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          layoutState.inspectorWidth = Math.min(520, layoutState.inspectorWidth + 20);
+          saveLayoutPrefs();
+          applyLayoutState();
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          layoutState.inspectorWidth = Math.max(240, layoutState.inspectorWidth - 20);
+          saveLayoutPrefs();
+          applyLayoutState();
+        }
+      });
+    })();
+
+    // Auto-redraw chart crisply whenever #vizContainer changes size (Theater, Fullscreen, Splitter, Window)
+    if (typeof ResizeObserver === 'function') {
+      const vizWrapEl = document.getElementById('vizContainer');
+      if (vizWrapEl) {
+        const ro = new ResizeObserver(() => scheduleVizResizeRedraw());
+        ro.observe(vizWrapEl);
+      }
+    }
+    loadLayoutPrefs();
+    applyLayoutState();
+
+    window.addEventListener('resize', () => scheduleVizResizeRedraw());
 
     // Lightweight background reconnect & live sync watcher (0% CPU when hidden; auto-attaches external MCP scans & daemon restarts)
     function startConnectionWatcher() {

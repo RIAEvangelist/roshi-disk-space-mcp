@@ -323,3 +323,56 @@ def test_permanent_delete_clears_readonly_git_objects(tmp_path: Path) -> None:
     assert res["status"] == "completed"
     assert res["removed_count"] == 1
     assert not (tmp_path / "repo_cache").exists()
+    assert res["rescan_roots"] == [str(tmp_path.resolve())]
+
+
+def test_post_cleanup_rescan_roots_highest_independent(tmp_path: Path) -> None:
+    from disk_space_mcp.cleanup import compute_post_cleanup_rescan_roots
+
+    # Build a tree:
+    #   root/alpha/sub_del/leaf.txt   (sub_del AND leaf.txt deleted -> surviving parent is root/alpha)
+    #   root/alpha/nested/file.txt    (file.txt deleted -> parent root/alpha/nested is subsumed by root/alpha!)
+    #   root/beta/sibling.bin         (sibling.bin deleted -> independent surviving parent root/beta!)
+    alpha = tmp_path / "alpha"
+    sub_del = alpha / "sub_del"
+    nested = alpha / "nested"
+    beta = tmp_path / "beta"
+    sub_del.mkdir(parents=True)
+    nested.mkdir(parents=True)
+    beta.mkdir(parents=True)
+    (sub_del / "leaf.txt").write_bytes(b"a" * 32)
+    (nested / "file.txt").write_bytes(b"b" * 32)
+    (beta / "sibling.bin").write_bytes(b"c" * 32)
+
+    # Delete sub_del, nested/file.txt, and beta/sibling.bin together
+    res = cleanup_paths(
+        [
+            str(sub_del),
+            str(sub_del / "leaf.txt"),
+            str(nested / "file.txt"),
+            str(beta / "sibling.bin"),
+        ],
+        mode="permanent",
+        dry_run=False,
+        confirm=True,
+        state_dir=tmp_path / "state",
+    )
+    # sub_del was deleted first, so sub_del/leaf.txt is already gone (blocked_count=1 or removed)
+    assert res["removed_count"] >= 3
+    roots = res["rescan_roots"]
+    # Expect ONLY [alpha, beta]:
+    # - alpha/nested is subsumed by alpha
+    # - sub_del was deleted so its parent alpha is used (never sub_del!)
+    # - beta is independent of alpha
+    assert set(roots) == {str(alpha.resolve()), str(beta.resolve())}
+
+    # Direct pure helper check when both parent dir and child file are in removed_paths
+    direct = compute_post_cleanup_rescan_roots(
+        [
+            str(sub_del),
+            str(sub_del / "leaf.txt"),
+            str(nested / "file.txt"),
+            str(beta / "sibling.bin"),
+        ]
+    )
+    assert set(direct) == {str(alpha.resolve()), str(beta.resolve())}
