@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>Cleanup Safety, Observatory UI &amp; Intranet — Roshi's Disk Space MCP</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <style>
+    :root { color-scheme: dark; --bg:#050a14; --panel:rgba(12,22,39,.9); --border:rgba(56,189,248,.26); --border-gold:rgba(212,168,83,.48); --gold:#d4a853; --gold-soft:#f2cf83; --cyan:#38bdf8; --text:#eef4fb; --muted:#a6bbd4; }
+    * { box-sizing:border-box; }
+    body {
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;
+      background:
+        radial-gradient(ellipse 70% 38% at 50% -4%, rgba(212,168,83,.13), transparent 68%),
+        radial-gradient(circle at 14% 8%, rgba(56,189,248,.14), transparent 34rem),
+        var(--bg);
+      color:var(--text);
+    }
+    nav {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:.9rem 1.5rem;
+      border-bottom:1px solid var(--border);
+      background:rgba(5,10,20,.92);
+      position:sticky; top:0; z-index:10;
+      backdrop-filter:blur(12px);
+    }
+    nav::after {
+      content:""; position:absolute; left:0; right:0; bottom:-1px; height:2px; pointer-events:none;
+      background:linear-gradient(90deg,transparent 0%,rgba(56,189,248,.42) 22%,rgba(242,207,131,.86) 50%,rgba(56,189,248,.42) 78%,transparent 100%);
+    }
+    .nav-brand { display:flex; align-items:center; gap:.65rem; text-decoration:none; }
+    .nav-brand img { width:30px; height:30px; object-fit:contain; }
+    .badge { display:inline-block; padding:.14rem .55rem; border-radius:999px; font-size:.74rem; font-weight:700; color:var(--gold-soft); background:rgba(212,168,83,.16); border:1px solid var(--border-gold); }
+    nav a { color:var(--muted); text-decoration:none; font-weight:600; margin-left:1rem; font-size:.9rem; }
+    nav a:hover, nav a.active { color:var(--cyan); }
+    main { max-width:980px; margin:0 auto; padding:2rem 1.25rem 4rem; }
+    h1, h2 { color:var(--gold-soft); }
+    .lead { color:var(--muted); font-size:1.02rem; line-height:1.6; max-width:780px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:1.25rem; margin:1.2rem 0; box-shadow:0 10px 28px rgba(0,0,0,.32); }
+    .card h2 { margin-top:0; font-size:1.22rem; }
+    ul { color:var(--muted); line-height:1.65; margin:.5rem 0 0; padding-left:1.25rem; }
+    li strong { color:var(--text); }
+    code { background:#040812; padding:.12rem .4rem; border-radius:6px; color:#c7ebff; font-size:.84rem; }
+    footer { margin-top:2.5rem; padding-top:1.1rem; border-top:1px solid var(--border); color:var(--muted); font-size:.84rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:.75rem; }
+    footer a { color:var(--cyan); text-decoration:none; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a class="nav-brand" href="index.html">
+      <img src="assets/logo.png" alt="Roshi's Disk Space MCP logo" />
+      <strong style="color:var(--gold-soft);">Roshi's Disk Space MCP</strong>
+      <span class="badge">v0.1.1</span>
+    </a>
+    <div>
+      <a href="index.html">Overview</a>
+      <a class="active" href="safety-intranet.html">Safety &amp; Intranet</a>
+      <a href="tools.html">MCP Tools &amp; CLI</a>
+      <a href="https://github.com/RIAEvangelist/roshi-disk-space-mcp" target="_blank" rel="noreferrer">GitHub &#8599;</a>
+    </div>
+  </nav>
+  <main>
+    <h1>Cleanup Safety, Observatory UI &amp; Intranet Access</h1>
+    <p class="lead">Everything runs 100% locally at <code>https://roshi.disk.local/</code> with strict OS/vault safety guardrails and optional zero-cloud LAN pairing.</p>
+
+    <section id="cleanup" class="card">
+      <h2>v0.1.1 Hardened Cleanup Safety</h2>
+      <ul>
+        <li><strong>Dry-Run First &amp; OS Recycle Bin Default:</strong> <code>cleanup_paths</code> always previews exact targets and reclaimable totals with <code>dry_run=True</code> before executing, defaulting to reversible <code>mode="recycle_bin"</code>.</li>
+        <li><strong>Protected OS &amp; Roshi Vault Paths:</strong> Hard guardrails block critical system directories and top-level Roshi user vaults (<code>~/Roshi*</code>, <code>~/.roshi-*-mcp/</code>). Local AI model caches are routed to Roshi's Model Manager rather than raw deletion.</li>
+        <li><strong>Automatic Post-Cleanup Targeted Rescanning:</strong> Computes deduplicated minimal surviving parent directories (<code>rescan_roots</code>) — including partial-error directories — reconciles removed rows in SQLite immediately, and queues targeted dashboard rescans so disk totals stay accurate.</li>
+        <li><strong>Immutable Audit Trail:</strong> Every cleanup operation records timestamp, reclaimed bytes, removed paths, rescan roots, and errors into <code>~/.roshi-disk-space-mcp/cleanup_audit.jsonl</code>.</li>
+      </ul>
+    </section>
+
+    <section id="observatory" class="card">
+      <h2>v0.1.1 Observatory Dashboard Polish</h2>
+      <ul>
+        <li><strong>Resizable &amp; Collapsible Mass Inspector:</strong> Drag the vertical splitter (or double-click to reset) and hide/restore the right-hand Inspector rail while inspecting Gravity Well, Squarified Treemap, or 3-level Sunburst maps.</li>
+        <li><strong>Theater Mode (<code>T</code>) &amp; Immersive Fullscreen (<code>F</code>):</strong> Expand the spacetime observatory edge-to-edge across your monitor with native Fullscreen API support and clean CSS fallback.</li>
+        <li><strong>Resource-Safe Scanning:</strong> Defaults to <code>resource_profile="balanced"</code> (or <code>gentle</code> on busy machines) with SQLite pause/resume checkpoints and 0% CPU usage at rest.</li>
+      </ul>
+    </section>
+
+    <section id="intranet" class="card">
+      <h2>Opt-In Intranet (LAN) Access — Offline QR, Single-Label mDNS &amp; <code>/trust</code> CA</h2>
+      <ul>
+        <li><strong>Local-Only by Default:</strong> Bound strictly to loopback at <code>https://roshi.disk.local/</code> until you explicitly enable Intranet sharing via <code>manage_hosting</code> or the dashboard.</li>
+        <li><strong>100% Offline SVG QR Code &amp; Copy Share Link:</strong> Pure-Python ISO/IEC 18004 QR generator built right into the local server — zero external QR services.</li>
+        <li><strong>Single-Label RFC 6762 mDNS &amp; LAN IP Toggle:</strong> Pairs phones and laptops via <code>http://&lt;machine&gt;-roshi-disk.local/#pair=&lt;token&gt;</code> (port-free through Roshi Server Manager) with a one-click mDNS / LAN IP switch and unknown-host <code>404</code> safety.</li>
+        <li><strong>LAN <code>/trust</code> CA Bootstrap &amp; Open-Port Fallback:</strong> Includes <code>http://&lt;machine&gt;.local/trust</code> to install Roshi's local CA certificate for a trusted HTTPS padlock and installable PWA on LAN devices, plus automatic open-port fallback if the default local port is busy.</li>
+        <li><strong>Fragment-to-Cookie Pairing:</strong> <code>#pair=&lt;token&gt;</code> is stripped immediately in the browser and exchanged for an <code>HttpOnly; SameSite=Lax</code> HMAC session cookie, with one-click <strong>Rotate Token</strong> revocation.</li>
+      </ul>
+    </section>
+
+    <footer>
+      <span>Roshi's Disk Space MCP v0.1.1 &middot; MIT License &middot; 100% Local-First</span>
+      <span><a href="index.html">Overview</a> &middot; <a href="tools.html">MCP Tools &amp; CLI</a> &middot; <a href="https://github.com/RIAEvangelist/roshi-disk-space-mcp" target="_blank" rel="noreferrer">GitHub Repository</a></span>
+    </footer>
+  </main>
+</body>
+</html>
