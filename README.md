@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.1.1-d4a853?style=flat-square" alt="Version 0.1.1" />
+  <img src="https://img.shields.io/badge/version-0.1.2-d4a853?style=flat-square" alt="Version 0.1.2" />
   <img src="https://img.shields.io/badge/python-%3E%3D3.10-38bdf8?style=flat-square" alt="Python 3.10+" />
   <img src="https://img.shields.io/badge/MCP-stdio%20%2B%20REST-34d399?style=flat-square" alt="MCP" />
   <img src="https://img.shields.io/badge/hosts-Hermes%20%7C%20Antigravity%20%7C%20Codex%20%7C%20Claude%20%7C%20VS%20Code-d4a853?style=flat-square" alt="Multi-AI Hosts" />
@@ -32,6 +32,13 @@
   <a href="https://github.com/RIAEvangelist/roshi-disk-space-mcp/releases">GitHub Releases</a>
 </p>
 
+
+<p align="center">
+  <a href="https://glama.ai/mcp/servers/@RIAEvangelist/roshi-disk-space-mcp">
+    <img width="380" height="200" src="https://glama.ai/mcp/servers/@RIAEvangelist/roshi-disk-space-mcp/badge" alt="Roshi's Disk Space MCP on Glama" />
+  </a>
+</p>
+
 > **Local-First Notice:** Roshi's Disk Space MCP is designed to be **installed and run 100% locally and offline on your own machine, device, or private server** — never a cloud SaaS. All scanning, SQLite indexing, Canvas/SVG chart rendering, and safe Recycle Bin cleanup run locally with zero external JavaScript CDNs, zero telemetry, and only one Python dependency (`mcp`). Optional Intranet (LAN) hosting is opt-in only and protected by Bearer token authentication.
 
 ---
@@ -45,6 +52,14 @@
 - **Safety-First Cleanup Engine:** Defaults to reversible **OS Recycle Bin / Trash** (pure Win32 `SHFileOperationW` / macOS Trash / Linux FreeDesktop Trash), blocks OS roots and top-level Roshi data vaults, previews every path via `dry_run=True`, logs every cleanup to `~/.roshi-disk-space-mcp/cleanup_audit.jsonl`, and subtracts removed items from cached snapshots live.
 - **Resource-Safe Scanning (`gentle` / `balanced` / `max`):** Lowers OS process priority, skips NTFS junctions/symlinks to prevent loops, bounds worker threads, gates on free RAM headroom, and supports instant cancellation.
 - **First-Class Multi-AI & Open-Source Support:** Works natively with **Hermes**, **Antigravity**, **Codex**, **Claude Code**, **OpenClaw**, **Cursor**, **VS Code**, and standalone CLI/REST scripts.
+
+---
+
+## Interactive Gravity-Well Storage Observatory
+
+<p align="center">
+  <img src="assets/roshi-gravity-well-observatory.png" alt="Roshi at his sanctuary desk observing a holographic sky-cyan and metallic-gold 3D Gravity-Well spacetime mesh pulling heavy folders and caches into balanced harmony" width="100%" />
+</p>
 
 ## Quick Start
 

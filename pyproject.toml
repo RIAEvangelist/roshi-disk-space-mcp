@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "roshi-disk-space-mcp"
-version = "0.1.1"
+version = "0.1.2"
 description = "Roshi's Disk Space MCP — 100% offline, ultra-lite Gravity-Well disk utilization analyzer, Treemap & Sunburst explorer, Bloat Hunter, duplicate detector, and safe Recycle Bin cleanup dashboard for Hermes, Antigravity, Codex, Claude Code, and open-source AI agents."
 readme = "README.md"
 license = "MIT"

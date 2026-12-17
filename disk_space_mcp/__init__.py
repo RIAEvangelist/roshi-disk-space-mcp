@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 SERVICE_ID = "roshi-disk-space-mcp"
 SERVICE_NAME = "Roshi's Disk Space MCP"
 CANONICAL_HOSTNAME = "roshi.disk.local"
