@@ -83,3 +83,27 @@ python run_cli.py open-dashboard
   }
 }
 ```
+
+---
+
+## Accessibility & Internationalization (WAI-ARIA 1.2 + 10 Locales)
+
+The documentation site and local status/intranet UI ([`site/app.js`](site/app.js), [`disk_space_mcp/dashboard.py`](disk_space_mcp/dashboard.py), [`disk_space_mcp/hosting.py`](disk_space_mcp/hosting.py), [`disk_space_mcp/lan_share.py`](disk_space_mcp/lan_share.py)) provide accessible, localized interfaces:
+
+- **WAI-ARIA 1.2 & Keyboard Ergonomics:** Semantic landmarks, skip-to-content navigation, accessible labels/status announcements, responsive mobile layouts, and keyboard focus management.
+- **10 Languages with RTL Support (`Intl.Locale`):** Browser auto-detection and switcher support for `en`, `es`, `fr`, `de`, `ja`, `zh`, `ko`, `pt`, `ar` (RTL `dir="rtl"`), `hi`.
+
+---
+
+## The Wizard Nexus & Roshi Ecosystem
+
+**Roshi's Disk Space MCP** (`v0.1.2`) is built by **RIAEvangelist (Roshi)** as part of **The Wizard Nexus (TWiN)** local-first storage hygiene and AI operations ecosystem:
+
+- **The Wizard Nexus:** [https://thewizardnexus.com/](https://thewizardnexus.com/) | **Technology & Architecture:** [https://thewizardnexus.com/technology.html](https://thewizardnexus.com/technology.html)
+- **Roshi MCP Environment & Storefront:** [https://roshi.thewizardnexus.com/](https://roshi.thewizardnexus.com/)
+- **Companion TWiN Platforms:** **Redress** ([https://redress.thewizardnexus.com/](https://redress.thewizardnexus.com/)) | **Sentinel** ([https://sentinel.thewizardnexus.com/](https://sentinel.thewizardnexus.com/)) | **PreCrisis** ([https://precrisis.ai/](https://precrisis.ai/))
+- **Documentation Site:** [https://riaevangelist.github.io/roshi-disk-space-mcp/](https://riaevangelist.github.io/roshi-disk-space-mcp/)
+
+## License
+
+MIT License. See [LICENSE](LICENSE). Commercial storefront and ecosystem information: [https://roshi.thewizardnexus.com/](https://roshi.thewizardnexus.com/).
