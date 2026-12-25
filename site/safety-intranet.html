@@ -1,67 +1,57 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="color-scheme" content="dark" />
   <title>Cleanup Safety, Observatory UI &amp; Intranet — Roshi's Disk Space MCP</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
-  <style>
-    :root { color-scheme: dark; --bg:#050a14; --panel:rgba(12,22,39,.9); --border:rgba(56,189,248,.26); --border-gold:rgba(212,168,83,.48); --gold:#d4a853; --gold-soft:#f2cf83; --cyan:#38bdf8; --text:#eef4fb; --muted:#a6bbd4; }
-    * { box-sizing:border-box; }
-    body {
-      margin:0;
-      font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;
-      background:
-        radial-gradient(ellipse 70% 38% at 50% -4%, rgba(212,168,83,.13), transparent 68%),
-        radial-gradient(circle at 14% 8%, rgba(56,189,248,.14), transparent 34rem),
-        var(--bg);
-      color:var(--text);
-    }
-    nav {
-      display:flex; align-items:center; justify-content:space-between;
-      padding:.9rem 1.5rem;
-      border-bottom:1px solid var(--border);
-      background:rgba(5,10,20,.92);
-      position:sticky; top:0; z-index:10;
-      backdrop-filter:blur(12px);
-    }
-    nav::after {
-      content:""; position:absolute; left:0; right:0; bottom:-1px; height:2px; pointer-events:none;
-      background:linear-gradient(90deg,transparent 0%,rgba(56,189,248,.42) 22%,rgba(242,207,131,.86) 50%,rgba(56,189,248,.42) 78%,transparent 100%);
-    }
-    .nav-brand { display:flex; align-items:center; gap:.65rem; text-decoration:none; }
-    .nav-brand img { width:30px; height:30px; object-fit:contain; }
-    .badge { display:inline-block; padding:.14rem .55rem; border-radius:999px; font-size:.74rem; font-weight:700; color:var(--gold-soft); background:rgba(212,168,83,.16); border:1px solid var(--border-gold); }
-    nav a { color:var(--muted); text-decoration:none; font-weight:600; margin-left:1rem; font-size:.9rem; }
-    nav a:hover, nav a.active { color:var(--cyan); }
-    main { max-width:980px; margin:0 auto; padding:2rem 1.25rem 4rem; }
-    h1, h2 { color:var(--gold-soft); }
-    .lead { color:var(--muted); font-size:1.02rem; line-height:1.6; max-width:780px; }
-    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:1.25rem; margin:1.2rem 0; box-shadow:0 10px 28px rgba(0,0,0,.32); }
-    .card h2 { margin-top:0; font-size:1.22rem; }
-    ul { color:var(--muted); line-height:1.65; margin:.5rem 0 0; padding-left:1.25rem; }
-    li strong { color:var(--text); }
-    code { background:#040812; padding:.12rem .4rem; border-radius:6px; color:#c7ebff; font-size:.84rem; }
-    footer { margin-top:2.5rem; padding-top:1.1rem; border-top:1px solid var(--border); color:var(--muted); font-size:.84rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:.75rem; }
-    footer a { color:var(--cyan); text-decoration:none; }
-  </style>
+  <script>
+    (function () {
+      var sup = ["en","es","fr","de","ja","zh","ko","pt","ar","hi"];
+      function norm(v){ if(!v) return ""; var c = String(v).trim().toLowerCase().split(/[-_]/)[0]; return sup.indexOf(c) !== -1 ? c : ""; }
+      var q = "";
+      try { q = norm(new URLSearchParams(location.search || "").get("lang")); } catch(_e){}
+      var s = "";
+      try { s = norm(localStorage.getItem("roshi_disk_site_lang")); } catch(_e){}
+      var n = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language]).map(norm).filter(Boolean)[0] || "en";
+      var code = q || s || n;
+      document.documentElement.lang = code;
+      document.documentElement.dir = code === "ar" ? "rtl" : "ltr";
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <nav>
+  <a class="skip-link" href="#main-content" data-i18n="skip_to_main">Skip to main content</a>
+  <nav aria-label="Primary navigation">
     <a class="nav-brand" href="index.html">
       <img src="assets/logo.png" alt="Roshi's Disk Space MCP logo" />
       <strong style="color:var(--gold-soft);">Roshi's Disk Space MCP</strong>
       <span class="badge">v0.1.1</span>
     </a>
-    <div>
-      <a href="index.html">Overview</a>
-      <a class="active" href="safety-intranet.html">Safety &amp; Intranet</a>
-      <a href="tools.html">MCP Tools &amp; CLI</a>
-      <a href="https://github.com/RIAEvangelist/roshi-disk-space-mcp" target="_blank" rel="noreferrer">GitHub &#8599;</a>
+    <div class="nav-links">
+      <a href="index.html" data-i18n="nav_overview">Overview</a>
+      <a class="active" aria-current="page" href="safety-intranet.html" data-i18n="nav_safety">Safety &amp; Intranet</a>
+      <a href="tools.html" data-i18n="nav_tools">MCP Tools &amp; CLI</a>
+      <a href="https://github.com/RIAEvangelist/roshi-disk-space-mcp" target="_blank" rel="noreferrer" data-i18n="nav_github">GitHub &#8599;</a>
+      <label class="sr-only" for="roshiLangSelect" data-i18n="lang_label">Language</label>
+      <select id="roshiLangSelect" class="lang-select" aria-label="Language">
+        <option value="en">EN · English</option>
+        <option value="es">ES · Español</option>
+        <option value="fr">FR · Français</option>
+        <option value="de">DE · Deutsch</option>
+        <option value="ja">JA · 日本語</option>
+        <option value="zh">ZH · 中文</option>
+        <option value="ko">KO · 한국어</option>
+        <option value="pt">PT · Português</option>
+        <option value="ar">AR · العربية</option>
+        <option value="hi">HI · हिन्दी</option>
+      </select>
     </div>
   </nav>
-  <main>
+  <div id="siteLangStatus" class="sr-only" aria-live="polite"></div>
+  <main id="main-content" tabindex="-1">
     <h1>Cleanup Safety, Observatory UI &amp; Intranet Access</h1>
     <p class="lead">Everything runs 100% locally at <code>https://roshi.disk.local/</code> with strict OS/vault safety guardrails and optional zero-cloud LAN pairing.</p>
 
@@ -95,10 +85,11 @@
       </ul>
     </section>
 
-    <footer>
-      <span>Roshi's Disk Space MCP v0.1.1 &middot; MIT License &middot; 100% Local-First</span>
-      <span><a href="index.html">Overview</a> &middot; <a href="tools.html">MCP Tools &amp; CLI</a> &middot; <a href="https://github.com/RIAEvangelist/roshi-disk-space-mcp" target="_blank" rel="noreferrer">GitHub Repository</a></span>
+    <footer role="contentinfo">
+      <span data-i18n="footer_note">Roshi's Disk Space MCP v0.1.1 &middot; MIT License &middot; 100% Local-First</span>
+      <span><a href="index.html" data-i18n="nav_overview">Overview</a> &middot; <a href="tools.html" data-i18n="nav_tools">MCP Tools &amp; CLI</a> &middot; <a href="https://github.com/RIAEvangelist/roshi-disk-space-mcp" target="_blank" rel="noreferrer">GitHub Repository</a></span>
     </footer>
   </main>
+  <script src="app.js" defer></script>
 </body>
 </html>

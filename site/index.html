@@ -1,83 +1,59 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="color-scheme" content="dark" />
   <title>Roshi's Disk Space MCP — Galactic Gravity-Well Disk Analyzer</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
-  <style>
-    :root { color-scheme: dark; --bg:#050a14; --panel:rgba(12,22,39,.9); --border:rgba(56,189,248,.26); --border-gold:rgba(212,168,83,.48); --gold:#d4a853; --gold-soft:#f2cf83; --cyan:#38bdf8; --text:#eef4fb; --muted:#a6bbd4; }
-    * { box-sizing:border-box; }
-    body {
-      margin:0;
-      font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;
-      background:
-        radial-gradient(ellipse 70% 38% at 50% -4%, rgba(212,168,83,.13), transparent 68%),
-        radial-gradient(circle at 14% 8%, rgba(56,189,248,.14), transparent 34rem),
-        radial-gradient(circle at 86% 24%, rgba(212,168,83,.09), transparent 32rem),
-        var(--bg);
-      color:var(--text);
-    }
-    nav {
-      display:flex; align-items:center; justify-content:space-between;
-      padding:.9rem 1.5rem;
-      border-bottom:1px solid var(--border);
-      background:rgba(5,10,20,.92);
-      position:sticky; top:0; z-index:10;
-      backdrop-filter:blur(12px);
-    }
-    nav::after {
-      content:""; position:absolute; left:0; right:0; bottom:-1px; height:2px; pointer-events:none;
-      background:linear-gradient(90deg,transparent 0%,rgba(56,189,248,.42) 22%,rgba(242,207,131,.86) 50%,rgba(56,189,248,.42) 78%,transparent 100%);
-    }
-    .nav-brand { display:flex; align-items:center; gap:.65rem; text-decoration:none; }
-    .nav-brand img { width:30px; height:30px; object-fit:contain; }
-    .badge { display:inline-block; padding:.14rem .55rem; border-radius:999px; font-size:.74rem; font-weight:700; color:var(--gold-soft); background:rgba(212,168,83,.16); border:1px solid var(--border-gold); }
-    nav a { color:var(--muted); text-decoration:none; font-weight:600; margin-left:1rem; font-size:.9rem; }
-    nav a:hover, nav a.active { color:var(--cyan); }
-    main { max-width:1040px; margin:0 auto; padding:2rem 1.25rem 4rem; }
-    .hero img {
-      width:100%; height:auto; object-fit:contain; border-radius:16px;
-      border:1px solid var(--border-gold);
-      box-shadow:0 20px 60px rgba(0,0,0,.62), 0 0 36px rgba(56,189,248,.12);
-    }
-    h1 { color:var(--gold-soft); margin:1.35rem 0 .5rem; font-size:2rem; }
-    .lead { color:var(--muted); font-size:1.05rem; line-height:1.6; max-width:780px; }
-    .notice { background:rgba(12,22,39,.92); border:1px solid var(--border-gold); border-radius:12px; padding:.95rem 1.15rem; margin:1.3rem 0; color:#dbeafe; font-size:.92rem; }
-    .cta-row { display:flex; flex-wrap:wrap; gap:.75rem; margin:1.2rem 0 .4rem; }
-    .btn { display:inline-block; padding:.6rem 1rem; border-radius:10px; text-decoration:none; font-weight:700; font-size:.88rem; color:var(--text); background:var(--panel); border:1px solid var(--border); }
-    .btn.primary { border-color:var(--border-gold); color:var(--gold-soft); }
-    .btn:hover { border-color:var(--cyan); color:var(--cyan); }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:1rem; margin:1.6rem 0; }
-    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:1.1rem; box-shadow:0 10px 28px rgba(0,0,0,.32); text-decoration:none; display:block; transition:border-color .15s, transform .15s; }
-    .card:hover { border-color:var(--border-gold); transform:translateY(-2px); }
-    .card h3 { margin:0 0 .4rem; color:var(--gold-soft); font-size:1rem; }
-    .card p { margin:0; color:var(--muted); font-size:.88rem; line-height:1.5; }
-    code { background:#040812; padding:.12rem .4rem; border-radius:6px; color:#c7ebff; font-size:.84rem; }
-    pre { background:#040812; border:1px solid var(--border); border-radius:10px; padding:.9rem 1rem; overflow-x:auto; color:#c7ebff; font-size:.84rem; }
-    footer { margin-top:2.5rem; padding-top:1.1rem; border-top:1px solid var(--border); color:var(--muted); font-size:.84rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:.75rem; }
-    footer a { color:var(--cyan); text-decoration:none; }
-    @media (forced-colors: active) { nav::after { display:none; } .card, .notice, .hero img { border:1px solid CanvasText; } }
-  </style>
+  <script>
+    (function () {
+      var sup = ["en","es","fr","de","ja","zh","ko","pt","ar","hi"];
+      function norm(v){ if(!v) return ""; var c = String(v).trim().toLowerCase().split(/[-_]/)[0]; return sup.indexOf(c) !== -1 ? c : ""; }
+      var q = "";
+      try { q = norm(new URLSearchParams(location.search || "").get("lang")); } catch(_e){}
+      var s = "";
+      try { s = norm(localStorage.getItem("roshi_disk_site_lang")); } catch(_e){}
+      var n = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language]).map(norm).filter(Boolean)[0] || "en";
+      var code = q || s || n;
+      document.documentElement.lang = code;
+      document.documentElement.dir = code === "ar" ? "rtl" : "ltr";
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <nav>
+  <a class="skip-link" href="#main-content" data-i18n="skip_to_main">Skip to main content</a>
+  <nav aria-label="Primary navigation">
     <a class="nav-brand" href="index.html">
       <img src="assets/logo.png" alt="Roshi's Disk Space MCP logo" />
       <strong style="color:var(--gold-soft);">Roshi's Disk Space MCP</strong>
       <span class="badge">v0.1.1</span>
     </a>
-    <div>
-      <a class="active" href="index.html">Overview</a>
-      <a href="safety-intranet.html">Safety &amp; Intranet</a>
-      <a href="tools.html">MCP Tools &amp; CLI</a>
-      <a href="https://github.com/RIAEvangelist/roshi-disk-space-mcp" target="_blank" rel="noreferrer">GitHub &#8599;</a>
+    <div class="nav-links">
+      <a class="active" aria-current="page" href="index.html" data-i18n="nav_overview">Overview</a>
+      <a href="safety-intranet.html" data-i18n="nav_safety">Safety &amp; Intranet</a>
+      <a href="tools.html" data-i18n="nav_tools">MCP Tools &amp; CLI</a>
+      <a href="https://github.com/RIAEvangelist/roshi-disk-space-mcp" target="_blank" rel="noreferrer" data-i18n="nav_github">GitHub &#8599;</a>
+      <label class="sr-only" for="roshiLangSelect" data-i18n="lang_label">Language</label>
+      <select id="roshiLangSelect" class="lang-select" aria-label="Language">
+        <option value="en">EN · English</option>
+        <option value="es">ES · Español</option>
+        <option value="fr">FR · Français</option>
+        <option value="de">DE · Deutsch</option>
+        <option value="ja">JA · 日本語</option>
+        <option value="zh">ZH · 中文</option>
+        <option value="ko">KO · 한국어</option>
+        <option value="pt">PT · Português</option>
+        <option value="ar">AR · العربية</option>
+        <option value="hi">HI · हिन्दी</option>
+      </select>
     </div>
   </nav>
-  <main>
+  <div id="siteLangStatus" class="sr-only" aria-live="polite"></div>
+  <main id="main-content" tabindex="-1">
     <div class="hero">
-      <img src="assets/roshi-disk-space-mcp-header.png" alt="Roshi's Disk Space MCP — Galactic Black-Hole & Gravity-Well Disk Observatory" />
+      <img src="assets/roshi-disk-space-mcp-header.png" alt="Roshi's Disk Space MCP — Galactic Black-Hole &amp; Gravity-Well Disk Observatory" />
     </div>
     <h1>Roshi's Disk Space MCP <span class="badge" style="vertical-align:middle;">v0.1.1</span></h1>
     <p class="lead">100% offline, ultra-lite galactic disk utilization observatory served locally at <code>https://roshi.disk.local/</code> — featuring an interactive <strong>Gravity Well</strong> spacetime map, Squarified Treemap, Radial Sunburst accretion rings, smart Bloat Hunter, duplicate detector, and hardened OS Recycle Bin cleanup.</p>
@@ -85,32 +61,32 @@
       <strong>100% Local-First &amp; Offline (v0.1.1):</strong> Installed and run directly on your own computer or private server — zero cloud SaaS, zero external JavaScript CDNs, defaults to <code>local_only</code> at <code>https://roshi.disk.local/</code>, with first-class support for <strong>Hermes</strong>, Antigravity, Codex, Claude Code, OpenClaw, VS Code, and CLI scripts.
     </div>
     <div class="cta-row">
-      <a class="btn primary" href="safety-intranet.html">v0.1.1 Safety &amp; Intranet mDNS</a>
-      <a class="btn" href="tools.html">16 MCP Tools &amp; CLI</a>
-      <a class="btn" href="https://github.com/RIAEvangelist/roshi-disk-space-mcp" target="_blank" rel="noreferrer">GitHub Repository &#8599;</a>
+      <a class="btn primary" href="safety-intranet.html" data-i18n="cta_safety">v0.1.1 Safety &amp; Intranet mDNS</a>
+      <a class="btn" href="tools.html" data-i18n="cta_tools">16 MCP Tools &amp; CLI</a>
+      <a class="btn" href="https://github.com/RIAEvangelist/roshi-disk-space-mcp" target="_blank" rel="noreferrer" data-i18n="cta_github">GitHub Repository &#8599;</a>
     </div>
-    <section id="features" class="grid">
+    <section id="features" class="grid" aria-label="Core capabilities">
       <a class="card" href="safety-intranet.html#observatory"><h3>Gravity Well, Treemap &amp; Sunburst</h3><p>Explore heavy folders warping a live spacetime contour grid with 0% CPU at rest, plus v0.1.1 resizable Mass Inspector, Theater Mode (<code>T</code>), and Immersive Fullscreen (<code>F</code>).</p></a>
       <a class="card" href="safety-intranet.html#cleanup"><h3>v0.1.1 Hardened Recycle Bin Cleanup</h3><p>Dry-run preview first, hard OS &amp; Roshi vault path protection, automatic post-cleanup targeted rescanning, SQLite scan reconciliation, and JSONL audit logs.</p></a>
       <a class="card" href="safety-intranet.html#intranet"><h3>Offline QR, Single-Label mDNS &amp; LAN Trust</h3><p>Opt-in authenticated Intranet access via 100% offline SVG QR, <code>http://&lt;machine&gt;-roshi-disk.local/</code>, LAN <code>/trust</code> CA bootstrap, and automatic open-port fallback.</p></a>
       <a class="card" href="tools.html"><h3>Bloat Hunter, Duplicates &amp; 16 Tools</h3><p>Spot reclaimable caches, logs, and exact SHA-256 duplicates under resource-safe CPU/RAM guardrails via MCP or standalone CLI.</p></a>
     </section>
     <section id="install">
-      <h2 style="color:var(--gold-soft);">Quick Start</h2>
+      <h2 data-i18n="quick_start">Quick Start</h2>
       <pre><code>pip install -e .
 python run_cli.py volumes
 python run_cli.py scan ~ --profile balanced
 python run_cli.py open-dashboard</code></pre>
     </section>
     <section style="margin:1.6rem 0;">
-      <h2 style="color:#f2cf83;margin:0 0 .65rem;">Interactive Gravity-Well Storage Observatory</h2>
+      <h2 style="margin:0 0 .65rem;" data-i18n="observatory_heading">Interactive Gravity-Well Storage Observatory</h2>
       <figure style="margin:0;border-radius:16px;overflow:hidden;border:1px solid rgba(212,168,83,.45);background:#050b14;">
         <img src="assets/roshi-gravity-well-observatory.png" alt="Roshi at his sanctuary desk observing a holographic sky-cyan and metallic-gold 3D Gravity-Well spacetime mesh pulling heavy folders and caches into balanced harmony" style="display:block;width:100%;height:auto;object-fit:contain;" loading="lazy" />
       </figure>
     </section>
 
-    <footer>
-      <span>Roshi's Disk Space MCP v0.1.1 &middot; MIT License &middot; 100% Local-First</span>
+    <footer role="contentinfo">
+      <span data-i18n="footer_note">Roshi's Disk Space MCP v0.1.1 &middot; MIT License &middot; 100% Local-First</span>
       <span>
         <a href="https://github.com/RIAEvangelist/roshi-disk-space-mcp" target="_blank" rel="noreferrer">GitHub</a> &middot;
         <a href="https://pypi.org/project/roshi-disk-space-mcp/" target="_blank" rel="noreferrer">PyPI</a> &middot;
@@ -119,5 +95,6 @@ python run_cli.py open-dashboard</code></pre>
       </span>
     </footer>
   </main>
+  <script src="app.js" defer></script>
 </body>
 </html>

@@ -8,6 +8,37 @@
   <title>Roshi's Disk Space MCP · Galactic Gravity-Well Disk Observatory</title>
   <link rel="icon" type="image/png" href="/assets/logo.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
+  <script>
+    (function () {
+      var sup = ['en', 'es', 'fr', 'de', 'ja', 'zh', 'ko', 'pt', 'ar', 'hi'];
+      function norm(v) {
+        if (!v) return '';
+        try {
+          if (typeof Intl !== 'undefined' && typeof Intl.Locale === 'function') {
+            var b = String(new Intl.Locale(String(v).trim()).language || '').toLowerCase();
+            if (sup.indexOf(b) !== -1) return b;
+          }
+        } catch (_e) {}
+        var s = String(v).trim().toLowerCase().split(/[-_]/)[0];
+        return sup.indexOf(s) !== -1 ? s : '';
+      }
+      var q = '';
+      try { q = norm(new URLSearchParams(location.search || '').get('lang')); } catch (_e) {}
+      var saved = '';
+      try { saved = norm(localStorage.getItem('roshi_disk_lang')); } catch (_e) {}
+      var navList = Array.isArray(navigator.languages) && navigator.languages.length
+        ? navigator.languages
+        : [navigator.language || 'en'];
+      var det = 'en';
+      for (var i = 0; i < navList.length; i++) {
+        var n = norm(navList[i]);
+        if (n) { det = n; break; }
+      }
+      var code = q || saved || det;
+      document.documentElement.lang = code;
+      document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+    })();
+  </script>
   <style>
     :root {
       color-scheme: dark;
@@ -37,6 +68,32 @@
       ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 6px; }
     }
     * { box-sizing: border-box; }
+    html, body { overflow-x: clip; max-width: 100%; }
+    .skip-link {
+      position: fixed;
+      inset-block-start: -120px;
+      inset-inline-start: 16px;
+      z-index: 9999;
+      padding: 0.55rem 1rem;
+      border-radius: 10px;
+      background: #08101c;
+      color: var(--gold-soft);
+      border: 2px solid var(--cyan);
+      font-weight: 700;
+      font-size: 0.88rem;
+      text-decoration: none;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.72);
+      transition: inset-block-start 0.14s ease;
+    }
+    .skip-link:focus, .skip-link:focus-visible {
+      inset-block-start: 12px;
+      outline: 2px solid var(--gold-soft);
+      outline-offset: 2px;
+    }
+    a:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
     body {
       margin: 0;
       font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -148,7 +205,7 @@
       letter-spacing: 0.01em;
     }
     .volumes-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
       gap: 0.85rem; margin-bottom: 1rem;
     }
     .vol-card {
@@ -175,7 +232,16 @@
       background: rgba(9,18,33,0.85); border: 1px solid var(--border); border-radius: 12px;
       padding: 0.65rem 0.85rem; margin-bottom: 1rem;
     }
-    .scan-bar input.field { flex: 1; min-width: 240px; }
+    .scan-bar input.field { flex: 1; min-width: min(100%, 240px); }
+    @media (max-width: 720px) {
+      header { padding: 0.65rem 0.85rem; }
+      main { padding: 0.9rem 0.85rem; }
+      .scan-bar input.field { flex: 1 1 100%; min-width: 0; }
+      .age-row { grid-template-columns: minmax(0, 74px) minmax(0, 1fr) minmax(0, 68px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
 
     /* Zen Mokugyo & Mallet Loader */
     .mokugyo-banner {
@@ -389,7 +455,7 @@
     }
 
     /* Charts Row */
-    .charts-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+    .charts-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 1rem; margin-bottom: 1rem; }
     .donut-wrap { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
     .cat-list { flex: 1; min-width: 180px; display: grid; gap: 0.42rem; }
     .cat-item { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: 0.8rem; }
@@ -400,7 +466,7 @@
     .age-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--cyan), var(--gold)); }
 
     /* Accessible Sortable Tables */
-    .table-region { overflow-x: auto; }
+    .table-region { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
     table.data-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; min-inline-size: 640px; }
     table.data-table caption { text-align: left; font-weight: 700; color: var(--gold-soft); margin-bottom: 0.55rem; font-size: 0.92rem; }
     table.data-table th, table.data-table td {
@@ -499,6 +565,7 @@
     /* Native <dialog> Styling (Modern Web Guidance) */
     dialog.roshi-dialog {
       width: min(560px, 94vw);
+      max-height: 92vh; overflow-y: auto;
       background: linear-gradient(180deg, #101f36 0%, #0a1424 100%);
       border: 1px solid var(--border-gold); border-radius: 18px;
       color: var(--text); padding: 1.45rem 1.6rem;
@@ -542,32 +609,47 @@
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main-content" data-roshi-i18n="skip_to_main">Skip to main content</a>
+  <div id="dashLangStatus" class="sr-only" aria-live="polite"></div>
   <header>
     <div class="brand">
       <div class="brand-orb">
         <img src="/assets/logo.png" alt="Roshi's Disk Space MCP" onerror="this.style.display='none'" />
       </div>
       <div>
-        <h1>Roshi's Disk Space MCP</h1>
-        <small>Galactic Gravity-Well Disk Physics &amp; 100% Offline Storage Observatory</small>
+        <h1 data-roshi-i18n="brand_title">Roshi's Disk Space MCP</h1>
+        <small data-roshi-i18n="brand_subtitle">Galactic Gravity-Well Disk Physics &amp; 100% Offline Storage Observatory</small>
       </div>
     </div>
-    <nav class="tabs" aria-label="Dashboard sections">
-      <button type="button" class="tab active" data-tab="explore">Gravity Well &amp; Maps</button>
-      <button type="button" class="tab" data-tab="heavy">Heavy &amp; Dusty Giants</button>
-      <button type="button" class="tab" data-tab="bloat">Bloat Hunter</button>
-      <button type="button" class="tab" data-tab="duplicates">Duplicates</button>
-      <button type="button" class="tab" data-tab="connect">Hosting &amp; AI Hosts</button>
+    <nav class="tabs" role="tablist" aria-label="Dashboard sections">
+      <button type="button" id="tabBtn-explore" class="tab active" role="tab" aria-selected="true" aria-controls="tab-explore" tabindex="0" data-tab="explore" data-roshi-i18n="tab_explore">Gravity Well &amp; Maps</button>
+      <button type="button" id="tabBtn-heavy" class="tab" role="tab" aria-selected="false" aria-controls="tab-heavy" tabindex="-1" data-tab="heavy" data-roshi-i18n="tab_heavy">Heavy &amp; Dusty Giants</button>
+      <button type="button" id="tabBtn-bloat" class="tab" role="tab" aria-selected="false" aria-controls="tab-bloat" tabindex="-1" data-tab="bloat" data-roshi-i18n="tab_bloat">Bloat Hunter</button>
+      <button type="button" id="tabBtn-duplicates" class="tab" role="tab" aria-selected="false" aria-controls="tab-duplicates" tabindex="-1" data-tab="duplicates" data-roshi-i18n="tab_duplicates">Duplicates</button>
+      <button type="button" id="tabBtn-connect" class="tab" role="tab" aria-selected="false" aria-controls="tab-connect" tabindex="-1" data-tab="connect" data-roshi-i18n="tab_connect">Hosting &amp; AI Hosts</button>
     </nav>
     <div class="header-meta">
       <button type="button" id="trayHeaderBtn" class="tray-header-btn hidden" title="Review items staged in Cleanup Tray">🗑 Tray (0)</button>
       <span id="connBadge" class="badge ok" title="Live connection to Roshi Disk Space MCP daemon"><span class="conn-dot"></span>Connected</span>
       <span id="hostingBadge" class="badge ok">LOCAL ONLY</span>
       <span id="ramBadge" class="badge gold">RAM --</span>
+      <label class="sr-only" for="dashLangSelect" data-roshi-i18n="lang_label">Language</label>
+      <select id="dashLangSelect" class="field" style="padding:0.24rem 0.5rem;font-size:0.75rem;" aria-label="Language">
+        <option value="en">EN</option>
+        <option value="es">ES</option>
+        <option value="fr">FR</option>
+        <option value="de">DE</option>
+        <option value="ja">JA</option>
+        <option value="zh">ZH</option>
+        <option value="ko">KO</option>
+        <option value="pt">PT</option>
+        <option value="ar">AR</option>
+        <option value="hi">HI</option>
+      </select>
     </div>
   </header>
 
-  <main>
+  <main id="main-content" tabindex="-1">
     <!-- Live Volumes Strip -->
     <section aria-label="Mounted drives">
       <div id="volumesGrid" class="volumes-grid"></div>
@@ -582,9 +664,9 @@
         <option value="balanced" selected>Balanced (Default)</option>
         <option value="max">Max Speed (80% CPU)</option>
       </select>
-      <button type="button" id="startScanBtn" class="btn btn-gold">Scan &amp; Map</button>
-      <select id="scanSelect" class="field" aria-label="Saved scan snapshots" style="max-width:290px;"></select>
-      <button type="button" id="refreshBtn" class="btn btn-ghost btn-sm">Refresh</button>
+      <button type="button" id="startScanBtn" class="btn btn-gold" data-roshi-i18n="scan_map_btn">Scan &amp; Map</button>
+      <select id="scanSelect" class="field" aria-label="Saved scan snapshots" style="max-width:min(290px, 100%);"></select>
+      <button type="button" id="refreshBtn" class="btn btn-ghost btn-sm" data-roshi-i18n="refresh_btn">Refresh</button>
     </section>
 
     <!-- Animated Zen Mokugyo & Mallet Scan Progress Banner -->
@@ -628,7 +710,7 @@
     </section>
 
     <!-- TAB 1: GRAVITY WELL & MAPS -->
-    <section id="tab-explore">
+    <section id="tab-explore" role="tabpanel" aria-labelledby="tabBtn-explore" tabindex="0">
       <div id="stageGrid" class="stage-grid">
         <div id="stagePanel" class="panel">
           <div class="viz-toolbar">
@@ -765,22 +847,22 @@
     </section>
 
     <!-- TAB 2: HEAVY & DUSTY GIANTS -->
-    <section id="tab-heavy" class="hidden">
+    <section id="tab-heavy" class="hidden" role="tabpanel" aria-labelledby="tabBtn-heavy" tabindex="0">
       <div class="charts-row">
         <div class="panel">
-          <h2><span>Largest Single Files</span><span class="badge gold">Top 30</span></h2>
-          <div class="table-region" tabindex="0">
+          <h2><span data-roshi-i18n="largest_files_heading">Largest Single Files</span><span class="badge gold">Top 30</span></h2>
+          <div class="table-region" role="region" aria-label="Largest Single Files" tabindex="0">
             <table class="data-table" style="min-inline-size:500px;">
-              <thead><tr><th>File</th><th>Size</th><th>Age</th><th>Action</th></tr></thead>
+              <thead><tr><th scope="col">File</th><th scope="col">Size</th><th scope="col">Age</th><th scope="col">Action</th></tr></thead>
               <tbody id="topFilesBody"></tbody>
             </table>
           </div>
         </div>
         <div class="panel">
-          <h2><span>Dusty Giants (&gt;180 Days Untouched)</span><span class="badge warn">Cold Storage</span></h2>
-          <div class="table-region" tabindex="0">
+          <h2><span data-roshi-i18n="dusty_giants_heading">Dusty Giants (&gt;180 Days Untouched)</span><span class="badge warn">Cold Storage</span></h2>
+          <div class="table-region" role="region" aria-label="Dusty Giants" tabindex="0">
             <table class="data-table" style="min-inline-size:500px;">
-              <thead><tr><th>File</th><th>Size</th><th>Age</th><th>Action</th></tr></thead>
+              <thead><tr><th scope="col">File</th><th scope="col">Size</th><th scope="col">Age</th><th scope="col">Action</th></tr></thead>
               <tbody id="dustyBody"></tbody>
             </table>
           </div>
@@ -789,10 +871,10 @@
     </section>
 
     <!-- TAB 3: BLOAT HUNTER -->
-    <section id="tab-bloat" class="hidden">
+    <section id="tab-bloat" class="hidden" role="tabpanel" aria-labelledby="tabBtn-bloat" tabindex="0">
       <div class="panel">
         <h2>
-          <span>Smart Bloat &amp; Cache Hotspots</span>
+          <span data-roshi-i18n="bloat_heading">Smart Bloat &amp; Cache Hotspots</span>
           <div style="display:flex;gap:0.5rem;align-items:center;">
             <span id="bloatSummaryBadge" class="badge ok"></span>
             <button type="button" id="reloadBloatBtn" class="btn btn-ghost btn-sm">Re-evaluate</button>
@@ -801,9 +883,9 @@
         <p class="muted" style="font-size:0.84rem;margin:0 0 0.8rem;">
           Identifies reclaimable caches (<code>node_modules</code>, <code>__pycache__</code>, build outputs, temp/logs, installers, crash dumps) while flagging local AI model stores to manage cleanly via Roshi's Model Manager.
         </p>
-        <div class="table-region" tabindex="0">
+        <div class="table-region" role="region" aria-label="Smart Bloat Hotspots" tabindex="0">
           <table class="data-table">
-            <thead><tr><th>Hotspot</th><th>Category</th><th>Safety</th><th>Size</th><th>Recommendation</th><th>Action</th></tr></thead>
+            <thead><tr><th scope="col">Hotspot</th><th scope="col">Category</th><th scope="col">Safety</th><th scope="col">Size</th><th scope="col">Recommendation</th><th scope="col">Action</th></tr></thead>
             <tbody id="bloatBody"></tbody>
           </table>
         </div>
@@ -811,7 +893,7 @@
     </section>
 
     <!-- TAB 4: DUPLICATES -->
-    <section id="tab-duplicates" class="hidden">
+    <section id="tab-duplicates" class="hidden" role="tabpanel" aria-labelledby="tabBtn-duplicates" tabindex="0">
       <div class="panel">
         <h2>
           <span>Snapshot Duplicate Finder (Instant · Zero Disk I/O)</span>
@@ -835,7 +917,7 @@
     </section>
 
     <!-- TAB 5: HOSTING & CONNECT AI HOSTS -->
-    <section id="tab-connect" class="hidden">
+    <section id="tab-connect" class="hidden" role="tabpanel" aria-labelledby="tabBtn-connect" tabindex="0">
       <div class="panel">
         <h2><span>Hosting &amp; Private LAN Access (Rule 10)</span><span id="hostingModeTag" class="badge ok">LOCAL ONLY</span></h2>
         <p class="muted" style="font-size:0.85rem;margin-top:0;">
@@ -1092,23 +1174,49 @@ python run_cli.py open-dashboard</pre>
       return data;
     }
 
-    // Tab switching
-    document.querySelectorAll('.tab').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        const target = btn.dataset.tab;
-        state.activeTab = target;
-        saveUiSession();
-        ['explore', 'heavy', 'bloat', 'duplicates', 'connect'].forEach((t) => {
-          document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== target);
-        });
-        if (target === 'heavy') loadHeavyTab();
-        if (target === 'bloat') loadBloatTab();
-        if (target === 'connect') loadHostingTab();
-        if (target === 'explore') renderActiveViz();
+    // Tab switching + WAI-ARIA roving tabindex & ArrowLeft/Right/Home/End keyboard nav
+    const dashTabBtns = [...document.querySelectorAll('.tab[role="tab"]')];
+    function activateDashTab(btn, moveFocus = false) {
+      if (!btn) return;
+      dashTabBtns.forEach((b) => {
+        const isSel = b === btn;
+        b.classList.toggle('active', isSel);
+        b.setAttribute('aria-selected', String(isSel));
+        b.setAttribute('tabindex', isSel ? '0' : '-1');
       });
+      const target = btn.dataset.tab;
+      state.activeTab = target;
+      saveUiSession();
+      ['explore', 'heavy', 'bloat', 'duplicates', 'connect'].forEach((t) => {
+        const panel = document.getElementById(`tab-${t}`);
+        if (panel) panel.classList.toggle('hidden', t !== target);
+      });
+      if (moveFocus) btn.focus();
+      if (target === 'heavy') loadHeavyTab();
+      if (target === 'bloat') loadBloatTab();
+      if (target === 'connect') loadHostingTab();
+      if (target === 'explore') renderActiveViz();
+    }
+    dashTabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => activateDashTab(btn, false));
     });
+    const dashTabList = document.querySelector('.tabs[role="tablist"]');
+    if (dashTabList) {
+      dashTabList.addEventListener('keydown', (e) => {
+        const idx = dashTabBtns.indexOf(e.target);
+        if (idx === -1) return;
+        const isRtl = document.documentElement.dir === 'rtl';
+        let nextIdx = -1;
+        if (e.key === 'ArrowRight') nextIdx = (idx + (isRtl ? -1 : 1) + dashTabBtns.length) % dashTabBtns.length;
+        else if (e.key === 'ArrowLeft') nextIdx = (idx + (isRtl ? 1 : -1) + dashTabBtns.length) % dashTabBtns.length;
+        else if (e.key === 'Home') nextIdx = 0;
+        else if (e.key === 'End') nextIdx = dashTabBtns.length - 1;
+        if (nextIdx !== -1) {
+          e.preventDefault();
+          activateDashTab(dashTabBtns[nextIdx], true);
+        }
+      });
+    }
 
     // Viz switcher
     document.querySelectorAll('.seg-btn').forEach((btn) => {
@@ -3168,9 +3276,16 @@ python run_cli.py open-dashboard</pre>
       showToast('Cleanup Tray cleared.', { tone: 'toast-info', durationMs: 2200 });
     });
 
-    // Native <dialog> Cleanup Confirmation
+    // Native <dialog> Cleanup Confirmation (focus capture & restoration)
     const cleanupDialog = document.getElementById('cleanupDialog');
-    cleanupDialog.addEventListener('close', () => { cleanupDialog.returnValue = ''; });
+    let _lastCleanupOpener = null;
+    cleanupDialog.addEventListener('close', () => {
+      cleanupDialog.returnValue = '';
+      if (_lastCleanupOpener && typeof _lastCleanupOpener.focus === 'function' && document.contains(_lastCleanupOpener)) {
+        _lastCleanupOpener.focus();
+      }
+      _lastCleanupOpener = null;
+    });
     document.querySelectorAll('input[name="cleanMode"]').forEach((r) => {
       r.addEventListener('change', () => {
         const mode = document.querySelector('input[name="cleanMode"]:checked').value;
@@ -3198,6 +3313,7 @@ python run_cli.py open-dashboard</pre>
       document.getElementById('dialogTotalStrip').innerHTML =
         `Eligible: <strong>${preview.eligible_count}</strong> &bull; Blocked: <strong>${preview.blocked_count}</strong> &bull; Reclaimable: <strong style="color:var(--green);">${escHtml(preview.reclaimable_human)}</strong>`;
       document.getElementById('dialogResultMsg').textContent = '';
+      _lastCleanupOpener = document.activeElement;
       cleanupDialog.showModal();
     });
 
@@ -3748,6 +3864,213 @@ python run_cli.py open-dashboard</pre>
       });
       window.addEventListener('online', () => { reconnectSync(); });
     }
+
+    // Studio 10-Language Auto-Locale & RTL Chrome Sync (zero innerHTML)
+    (function setupDashboardLocale() {
+      const SUP = ['en', 'es', 'fr', 'de', 'ja', 'zh', 'ko', 'pt', 'ar', 'hi'];
+      const STRINGS = {
+        en: {
+          skip_to_main: 'Skip to main content',
+          lang_label: 'Language',
+          brand_title: "Roshi's Disk Space MCP",
+          brand_subtitle: 'Galactic Gravity-Well Disk Physics & 100% Offline Storage Observatory',
+          tab_explore: 'Gravity Well & Maps',
+          tab_heavy: 'Heavy & Dusty Giants',
+          tab_bloat: 'Bloat Hunter',
+          tab_duplicates: 'Duplicates',
+          tab_connect: 'Hosting & AI Hosts',
+          scan_map_btn: 'Scan & Map',
+          refresh_btn: 'Refresh',
+          largest_files_heading: 'Largest Single Files',
+          dusty_giants_heading: 'Dusty Giants (>180 Days Untouched)',
+          bloat_heading: 'Smart Bloat & Cache Hotspots'
+        },
+        es: {
+          skip_to_main: 'Saltar al contenido principal',
+          lang_label: 'Idioma',
+          brand_title: "Roshi's Disk Space MCP",
+          brand_subtitle: 'Física galáctica Gravity-Well de disco y observatorio local 100 % sin conexión',
+          tab_explore: 'Gravity Well y Mapas',
+          tab_heavy: 'Gigantes y Archivos Antiguos',
+          tab_bloat: 'Detector de Bloat',
+          tab_duplicates: 'Duplicados',
+          tab_connect: 'Alojamiento y Hosts IA',
+          scan_map_btn: 'Escanear y Mapear',
+          refresh_btn: 'Actualizar',
+          largest_files_heading: 'Archivos más grandes',
+          dusty_giants_heading: 'Gigantes olvidados (>180 días)',
+          bloat_heading: 'Cachés y Bloat recuperable'
+        },
+        fr: {
+          skip_to_main: 'Aller au contenu principal',
+          lang_label: 'Langue',
+          brand_title: "Roshi's Disk Space MCP",
+          brand_subtitle: 'Observatoire galactique Gravity-Well du stockage 100 % hors ligne',
+          tab_explore: 'Gravity Well & Cartes',
+          tab_heavy: 'Géants & Fichiers anciens',
+          tab_bloat: 'Chasseur de Bloat',
+          tab_duplicates: 'Doublons',
+          tab_connect: 'Hébergement & Hôtes IA',
+          scan_map_btn: 'Analyser',
+          refresh_btn: 'Actualiser',
+          largest_files_heading: 'Plus gros fichiers',
+          dusty_giants_heading: 'Géants endormis (>180 jours)',
+          bloat_heading: 'Caches & Bloat récupérable'
+        },
+        de: {
+          skip_to_main: 'Direkt zum Hauptinhalt',
+          lang_label: 'Sprache',
+          brand_title: "Roshi's Disk Space MCP",
+          brand_subtitle: 'Galaktisches Gravity-Well-Speicherobservatorium · 100 % Offline',
+          tab_explore: 'Gravity Well & Karten',
+          tab_heavy: 'Große & alte Dateien',
+          tab_bloat: 'Bloat Hunter',
+          tab_duplicates: 'Duplikate',
+          tab_connect: 'Hosting & KI-Hosts',
+          scan_map_btn: 'Scannen',
+          refresh_btn: 'Aktualisieren',
+          largest_files_heading: 'Größte Einzeldateien',
+          dusty_giants_heading: 'Unberührte Giganten (>180 Tage)',
+          bloat_heading: 'Caches & Bloat-Hotspots'
+        },
+        ja: {
+          skip_to_main: 'メインコンテンツへ移動',
+          lang_label: '言語',
+          brand_title: "Roshi's Disk Space MCP",
+          brand_subtitle: '銀河 Gravity-Well ディスク物理学・100% オフライン観測所',
+          tab_explore: 'Gravity Well & マップ',
+          tab_heavy: '大容量・古いファイル',
+          tab_bloat: '不要キャッシュ検出',
+          tab_duplicates: '重複ファイル',
+          tab_connect: 'ホスティング & AI 接続',
+          scan_map_btn: 'スキャン開始',
+          refresh_btn: '更新',
+          largest_files_heading: '最大ファイル一覧',
+          dusty_giants_heading: '長期未アクセス (180日超)',
+          bloat_heading: 'クリーンアップ候補キャッシュ'
+        },
+        zh: {
+          skip_to_main: '跳至主要内容',
+          lang_label: '语言',
+          brand_title: "Roshi's Disk Space MCP",
+          brand_subtitle: '星际引力井磁盘物理与 100% 离线存储观测台',
+          tab_explore: '引力井与视图',
+          tab_heavy: '大文件与陈旧巨物',
+          tab_bloat: '冗余缓存检测',
+          tab_duplicates: '重复文件',
+          tab_connect: '托管与 AI 客户端',
+          scan_map_btn: '扫描并映射',
+          refresh_btn: '刷新',
+          largest_files_heading: '最大单文件',
+          dusty_giants_heading: '长期未访问文件 (>180天)',
+          bloat_heading: '可清理缓存热点'
+        },
+        ko: {
+          skip_to_main: '본문으로 건너뛰기',
+          lang_label: '언어',
+          brand_title: "Roshi's Disk Space MCP",
+          brand_subtitle: '은하 Gravity-Well 디스크 물리 및 100% 오프라인 관측소',
+          tab_explore: 'Gravity Well 및 맵',
+          tab_heavy: '대용량 및 오래된 파일',
+          tab_bloat: 'Bloat Hunter',
+          tab_duplicates: '중복 파일',
+          tab_connect: '호스팅 및 AI 호스트',
+          scan_map_btn: '스캔 시작',
+          refresh_btn: '새로고침',
+          largest_files_heading: '가장 큰 단일 파일',
+          dusty_giants_heading: '오래된 대형 파일 (>180일)',
+          bloat_heading: '정리 가능한 캐시 핫스팟'
+        },
+        pt: {
+          skip_to_main: 'Ir para o conteúdo principal',
+          lang_label: 'Idioma',
+          brand_title: "Roshi's Disk Space MCP",
+          brand_subtitle: 'Física galáctica Gravity-Well de disco e observatório 100% offline',
+          tab_explore: 'Gravity Well e Mapas',
+          tab_heavy: 'Maiores e Arquivos Antigos',
+          tab_bloat: 'Caçador de Bloat',
+          tab_duplicates: 'Duplicados',
+          tab_connect: 'Hospedagem e Hosts IA',
+          scan_map_btn: 'Escanear',
+          refresh_btn: 'Atualizar',
+          largest_files_heading: 'Maiores arquivos',
+          dusty_giants_heading: 'Gigantes antigos (>180 dias)',
+          bloat_heading: 'Caches e Bloat recuperável'
+        },
+        ar: {
+          skip_to_main: 'تخطي إلى المحتوى الرئيسي',
+          lang_label: 'اللغة',
+          brand_title: "Roshi's Disk Space MCP",
+          brand_subtitle: 'مرصد Gravity-Well لتحليل القرص 100% محلياً دون إنترنت',
+          tab_explore: 'بئر الجاذبية والخرائط',
+          tab_heavy: 'الملفات الضخمة والقديمة',
+          tab_bloat: 'كاشف الزوائد',
+          tab_duplicates: 'الملفات المكررة',
+          tab_connect: 'الاستضافة ومضيفو الذكاء',
+          scan_map_btn: 'فحص ورسم',
+          refresh_btn: 'تحديث',
+          largest_files_heading: 'أكبر الملفات المنفردة',
+          dusty_giants_heading: 'ملفات مهملة (>180 يوماً)',
+          bloat_heading: 'مواضع الذاكرة المؤقتة القابلة للتنظيف'
+        },
+        hi: {
+          skip_to_main: 'मुख्य सामग्री पर जाएँ',
+          lang_label: 'भाषा',
+          brand_title: "Roshi's Disk Space MCP",
+          brand_subtitle: '100% ऑफ़लाइन गैलेक्टिक Gravity-Well डिस्क वेधशाला',
+          tab_explore: 'Gravity Well व मैप्स',
+          tab_heavy: 'बड़ी व पुरानी फ़ाइलें',
+          tab_bloat: 'ब्लोट हंटर',
+          tab_duplicates: 'डुप्लिकेट फ़ाइलें',
+          tab_connect: 'होस्टिंग व AI होस्ट',
+          scan_map_btn: 'स्कैन व मैप',
+          refresh_btn: 'रीफ़्रेश',
+          largest_files_heading: 'सबसे बड़ी फ़ाइलें',
+          dusty_giants_heading: 'पुरानी बड़ी फ़ाइलें (>180 दिन)',
+          bloat_heading: 'कैश व ब्लोट हॉटस्पॉट'
+        }
+      };
+      function norm(v) {
+        if (!v) return '';
+        try {
+          if (typeof Intl !== 'undefined' && typeof Intl.Locale === 'function') {
+            const b = String(new Intl.Locale(String(v).trim()).language || '').toLowerCase();
+            if (SUP.includes(b)) return b;
+          }
+        } catch (_e) {}
+        const s = String(v).trim().toLowerCase().split(/[-_]/)[0];
+        return SUP.includes(s) ? s : '';
+      }
+      function applyDashLang(code, persist, announce) {
+        const c = norm(code) || 'en';
+        const d = STRINGS[c] || STRINGS.en;
+        document.documentElement.lang = c;
+        document.documentElement.dir = c === 'ar' ? 'rtl' : 'ltr';
+        if (persist) {
+          try { localStorage.setItem('roshi_disk_lang', c); } catch (_e) {}
+        }
+        document.querySelectorAll('[data-roshi-i18n]').forEach((el) => {
+          const k = el.getAttribute('data-roshi-i18n');
+          if (k && d[k]) el.textContent = d[k];
+        });
+        const sel = document.getElementById('dashLangSelect');
+        if (sel) {
+          sel.value = c;
+          sel.setAttribute('aria-label', d.lang_label || 'Language');
+        }
+        if (announce) {
+          const st = document.getElementById('dashLangStatus');
+          if (st) st.textContent = `${d.lang_label || 'Language'}: ${c.toUpperCase()}`;
+        }
+      }
+      const cur = norm(document.documentElement.lang) || 'en';
+      let hasParam = false;
+      try { hasParam = !!(new URLSearchParams(location.search || '').get('lang')); } catch (_e) {}
+      applyDashLang(cur, hasParam, false);
+      document.getElementById('dashLangSelect')?.addEventListener('change', (e) => {
+        applyDashLang(e.target.value, true, true);
+      });
+    })();
 
     // Bootstrap initial load (restore view state across browser/MCP refreshes, volumes first so ~ default is ready)
     (async () => {

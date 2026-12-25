@@ -562,7 +562,7 @@ def render_app_install_widget() -> str:
       Pin {esc_name} to your Start Menu &amp; Desktop so it launches in its own clean, chromeless window with one click or whenever your AI opens the dashboard.
     </p>
     <div class="meta-strip">100% offline on your machine &bull; Canonical URL: <code>{esc_url}</code></div>
-    <div id="roshiAppInstallStatus" style="min-height:1.2rem;font-size:0.82rem;margin:0.55rem 0;"></div>
+    <div id="roshiAppInstallStatus" role="status" aria-live="polite" style="min-height:1.2rem;font-size:0.82rem;margin:0.55rem 0;"></div>
     <form method="dialog" class="dialog-actions">
       <button type="button" id="roshiAppInstallBtn" class="btn btn-gold" onclick="window.__roshiInstallDesktopApp()">Install Desktop App</button>
       <button type="submit" value="cancel" class="btn btn-ghost" autofocus onclick="window.__roshiDismissInstallModal()">Not now</button>
@@ -599,9 +599,20 @@ def render_app_install_widget() -> str:
         if (p) p.classList.add('hidden');
       }});
 
+      let _lastInstallOpener = null;
       window.__roshiOpenInstallModal = function() {{
         const d = document.getElementById('roshiAppInstallDialog');
-        if (d && !d.open) d.showModal();
+        if (d && !d.open) {{
+          _lastInstallOpener = document.activeElement;
+          d.addEventListener('close', function onClose() {{
+            d.removeEventListener('close', onClose);
+            if (_lastInstallOpener && typeof _lastInstallOpener.focus === 'function' && document.contains(_lastInstallOpener)) {{
+              _lastInstallOpener.focus();
+            }}
+            _lastInstallOpener = null;
+          }});
+          d.showModal();
+        }}
       }};
 
       window.__roshiDismissInstallModal = async function() {{

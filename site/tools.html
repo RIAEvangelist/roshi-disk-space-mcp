@@ -1,75 +1,62 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="color-scheme" content="dark" />
   <title>16 MCP Tools &amp; CLI Reference — Roshi's Disk Space MCP</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
-  <style>
-    :root { color-scheme: dark; --bg:#050a14; --panel:rgba(12,22,39,.9); --border:rgba(56,189,248,.26); --border-gold:rgba(212,168,83,.48); --gold:#d4a853; --gold-soft:#f2cf83; --cyan:#38bdf8; --text:#eef4fb; --muted:#a6bbd4; }
-    * { box-sizing:border-box; }
-    body {
-      margin:0;
-      font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;
-      background:
-        radial-gradient(ellipse 70% 38% at 50% -4%, rgba(212,168,83,.13), transparent 68%),
-        radial-gradient(circle at 14% 8%, rgba(56,189,248,.14), transparent 34rem),
-        var(--bg);
-      color:var(--text);
-    }
-    nav {
-      display:flex; align-items:center; justify-content:space-between;
-      padding:.9rem 1.5rem;
-      border-bottom:1px solid var(--border);
-      background:rgba(5,10,20,.92);
-      position:sticky; top:0; z-index:10;
-      backdrop-filter:blur(12px);
-    }
-    nav::after {
-      content:""; position:absolute; left:0; right:0; bottom:-1px; height:2px; pointer-events:none;
-      background:linear-gradient(90deg,transparent 0%,rgba(56,189,248,.42) 22%,rgba(242,207,131,.86) 50%,rgba(56,189,248,.42) 78%,transparent 100%);
-    }
-    .nav-brand { display:flex; align-items:center; gap:.65rem; text-decoration:none; }
-    .nav-brand img { width:30px; height:30px; object-fit:contain; }
-    .badge { display:inline-block; padding:.14rem .55rem; border-radius:999px; font-size:.74rem; font-weight:700; color:var(--gold-soft); background:rgba(212,168,83,.16); border:1px solid var(--border-gold); }
-    nav a { color:var(--muted); text-decoration:none; font-weight:600; margin-left:1rem; font-size:.9rem; }
-    nav a:hover, nav a.active { color:var(--cyan); }
-    main { max-width:980px; margin:0 auto; padding:2rem 1.25rem 4rem; }
-    h1, h2 { color:var(--gold-soft); }
-    .lead { color:var(--muted); font-size:1.02rem; line-height:1.6; max-width:780px; }
-    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:1.25rem; margin:1.2rem 0; box-shadow:0 10px 28px rgba(0,0,0,.32); }
-    .card h2 { margin-top:0; font-size:1.2rem; }
-    table { width:100%; border-collapse:collapse; font-size:.88rem; }
-    th, td { text-align:left; padding:.6rem .65rem; border-bottom:1px solid rgba(56,189,248,.16); vertical-align:top; }
-    th { color:var(--gold-soft); }
-    td { color:var(--muted); }
-    code { background:#040812; padding:.12rem .4rem; border-radius:6px; color:#c7ebff; font-size:.83rem; }
-    pre { background:#040812; border:1px solid var(--border); border-radius:10px; padding:.9rem 1rem; overflow-x:auto; color:#c7ebff; font-size:.84rem; }
-    footer { margin-top:2.5rem; padding-top:1.1rem; border-top:1px solid var(--border); color:var(--muted); font-size:.84rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:.75rem; }
-    footer a { color:var(--cyan); text-decoration:none; }
-  </style>
+  <script>
+    (function () {
+      var sup = ["en","es","fr","de","ja","zh","ko","pt","ar","hi"];
+      function norm(v){ if(!v) return ""; var c = String(v).trim().toLowerCase().split(/[-_]/)[0]; return sup.indexOf(c) !== -1 ? c : ""; }
+      var q = "";
+      try { q = norm(new URLSearchParams(location.search || "").get("lang")); } catch(_e){}
+      var s = "";
+      try { s = norm(localStorage.getItem("roshi_disk_site_lang")); } catch(_e){}
+      var n = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language]).map(norm).filter(Boolean)[0] || "en";
+      var code = q || s || n;
+      document.documentElement.lang = code;
+      document.documentElement.dir = code === "ar" ? "rtl" : "ltr";
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <nav>
+  <a class="skip-link" href="#main-content" data-i18n="skip_to_main">Skip to main content</a>
+  <nav aria-label="Primary navigation">
     <a class="nav-brand" href="index.html">
       <img src="assets/logo.png" alt="Roshi's Disk Space MCP logo" />
       <strong style="color:var(--gold-soft);">Roshi's Disk Space MCP</strong>
       <span class="badge">v0.1.1</span>
     </a>
-    <div>
-      <a href="index.html">Overview</a>
-      <a href="safety-intranet.html">Safety &amp; Intranet</a>
-      <a class="active" href="tools.html">MCP Tools &amp; CLI</a>
-      <a href="https://github.com/RIAEvangelist/roshi-disk-space-mcp" target="_blank" rel="noreferrer">GitHub &#8599;</a>
+    <div class="nav-links">
+      <a href="index.html" data-i18n="nav_overview">Overview</a>
+      <a href="safety-intranet.html" data-i18n="nav_safety">Safety &amp; Intranet</a>
+      <a class="active" aria-current="page" href="tools.html" data-i18n="nav_tools">MCP Tools &amp; CLI</a>
+      <a href="https://github.com/RIAEvangelist/roshi-disk-space-mcp" target="_blank" rel="noreferrer" data-i18n="nav_github">GitHub &#8599;</a>
+      <label class="sr-only" for="roshiLangSelect" data-i18n="lang_label">Language</label>
+      <select id="roshiLangSelect" class="lang-select" aria-label="Language">
+        <option value="en">EN · English</option>
+        <option value="es">ES · Español</option>
+        <option value="fr">FR · Français</option>
+        <option value="de">DE · Deutsch</option>
+        <option value="ja">JA · 日本語</option>
+        <option value="zh">ZH · 中文</option>
+        <option value="ko">KO · 한국어</option>
+        <option value="pt">PT · Português</option>
+        <option value="ar">AR · العربية</option>
+        <option value="hi">HI · हिन्दी</option>
+      </select>
     </div>
   </nav>
-  <main>
+  <div id="siteLangStatus" class="sr-only" aria-live="polite"></div>
+  <main id="main-content" tabindex="-1">
     <h1>16 MCP Tools &amp; CLI Quickstart</h1>
     <p class="lead">Works 100% locally with <strong>Hermes</strong>, <strong>Antigravity</strong>, <strong>Codex</strong>, <strong>Claude Code</strong>, <strong>OpenClaw</strong>, <strong>VS Code</strong>, and standalone CLI scripts. Canonical Observatory URL: <code>https://roshi.disk.local/</code>.</p>
 
     <section class="card">
-      <h2>MCP Configuration</h2>
+      <h2 data-i18n="mcp_config_heading">MCP Configuration</h2>
       <pre><code>{
   "mcpServers": {
     "roshi-disk-space-mcp": {
@@ -81,7 +68,7 @@
     </section>
 
     <section class="card">
-      <h2>CLI Quickstart</h2>
+      <h2 data-i18n="cli_quickstart_heading">CLI Quickstart</h2>
       <pre><code>python run_cli.py volumes
 python run_cli.py scan ~ --profile balanced
 python run_cli.py bloat
@@ -92,32 +79,40 @@ python run_cli.py open-dashboard</code></pre>
     </section>
 
     <section class="card">
-      <h2>All 16 MCP Tools</h2>
-      <table>
-        <thead><tr><th>Tool</th><th>Purpose</th></tr></thead>
-        <tbody>
-          <tr><td><code>disk_doctor</code></td><td>Inspect OS, volumes, SQLite snapshot store, hosting mode, and resource guardrails</td></tr>
-          <tr><td><code>list_volumes</code></td><td>List mounted drives/volumes with live capacity and utilization stats</td></tr>
-          <tr><td><code>scan_disk</code></td><td>Start a resource-capped scan (<code>gentle</code> / <code>balanced</code> / <code>max</code>) saved to SQLite</td></tr>
-          <tr><td><code>get_scan_status</code></td><td>Poll live scan progress, scanned items, elapsed time, and checkpoint state</td></tr>
-          <tr><td><code>pause_scan</code> / <code>resume_scan</code> / <code>cancel_scan</code></td><td>Pause, resume from SQLite checkpoint, or cancel active disk scans cleanly</td></tr>
-          <tr><td><code>set_scan_profile</code></td><td>Adjust CPU/RAM resource profile dynamically on a running scan</td></tr>
-          <tr><td><code>explore_directory</code></td><td>Drill down into any scanned directory's largest child folders and files</td></tr>
-          <tr><td><code>get_heavy_items</code></td><td>Find the largest files and stale "dusty giants" older than a threshold</td></tr>
-          <tr><td><code>find_bloat_hotspots</code></td><td>Identify reclaimable caches, temp logs, crash dumps, and build artifacts</td></tr>
-          <tr><td><code>find_duplicate_files</code></td><td>Detect exact SHA-256 duplicate files across a scanned volume or folder</td></tr>
-          <tr><td><code>cleanup_paths</code></td><td>Dry-run preview + safe OS Recycle Bin cleanup with protected-path guardrails &amp; <code>rescan_roots</code></td></tr>
-          <tr><td><code>reveal_in_explorer</code></td><td>Open a scanned file or folder directly in the OS file manager</td></tr>
-          <tr><td><code>manage_hosting</code></td><td>Toggle Local-Only vs authenticated Intranet (LAN) hosting (offline QR, single-label mDNS, <code>/trust</code> CA)</td></tr>
-          <tr><td><code>open_dashboard</code></td><td>Launch the <code>https://roshi.disk.local/</code> Observatory as a native desktop app / PWA</td></tr>
-        </tbody>
-      </table>
+      <h2 id="toolsTableHeading" data-i18n="all_tools_heading">All 16 MCP Tools</h2>
+      <div class="table-wrap" role="region" aria-labelledby="toolsTableHeading" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col" data-i18n="col_tool">Tool</th>
+              <th scope="col" data-i18n="col_purpose">Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>disk_doctor</code></td><td>Inspect OS, volumes, SQLite snapshot store, hosting mode, and resource guardrails</td></tr>
+            <tr><td><code>list_volumes</code></td><td>List mounted drives/volumes with live capacity and utilization stats</td></tr>
+            <tr><td><code>scan_disk</code></td><td>Start a resource-capped scan (<code>gentle</code> / <code>balanced</code> / <code>max</code>) saved to SQLite</td></tr>
+            <tr><td><code>get_scan_status</code></td><td>Poll live scan progress, scanned items, elapsed time, and checkpoint state</td></tr>
+            <tr><td><code>pause_scan</code> / <code>resume_scan</code> / <code>cancel_scan</code></td><td>Pause, resume from SQLite checkpoint, or cancel active disk scans cleanly</td></tr>
+            <tr><td><code>set_scan_profile</code></td><td>Adjust CPU/RAM resource profile dynamically on a running scan</td></tr>
+            <tr><td><code>explore_directory</code></td><td>Drill down into any scanned directory's largest child folders and files</td></tr>
+            <tr><td><code>get_heavy_items</code></td><td>Find the largest files and stale "dusty giants" older than a threshold</td></tr>
+            <tr><td><code>find_bloat_hotspots</code></td><td>Identify reclaimable caches, temp logs, crash dumps, and build artifacts</td></tr>
+            <tr><td><code>find_duplicate_files</code></td><td>Detect exact SHA-256 duplicate files across a scanned volume or folder</td></tr>
+            <tr><td><code>cleanup_paths</code></td><td>Dry-run preview + safe OS Recycle Bin cleanup with protected-path guardrails &amp; <code>rescan_roots</code></td></tr>
+            <tr><td><code>reveal_in_explorer</code></td><td>Open a scanned file or folder directly in the OS file manager</td></tr>
+            <tr><td><code>manage_hosting</code></td><td>Toggle Local-Only vs authenticated Intranet (LAN) hosting (offline QR, single-label mDNS, <code>/trust</code> CA)</td></tr>
+            <tr><td><code>open_dashboard</code></td><td>Launch the <code>https://roshi.disk.local/</code> Observatory as a native desktop app / PWA</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
-    <footer>
-      <span>Roshi's Disk Space MCP v0.1.1 &middot; MIT License &middot; 100% Local-First</span>
-      <span><a href="index.html">Overview</a> &middot; <a href="safety-intranet.html">Safety &amp; Intranet</a> &middot; <a href="https://github.com/RIAEvangelist/roshi-disk-space-mcp" target="_blank" rel="noreferrer">GitHub Repository</a></span>
+    <footer role="contentinfo">
+      <span data-i18n="footer_note">Roshi's Disk Space MCP v0.1.1 &middot; MIT License &middot; 100% Local-First</span>
+      <span><a href="index.html" data-i18n="nav_overview">Overview</a> &middot; <a href="safety-intranet.html" data-i18n="nav_safety">Safety &amp; Intranet</a> &middot; <a href="https://github.com/RIAEvangelist/roshi-disk-space-mcp" target="_blank" rel="noreferrer">GitHub Repository</a></span>
     </footer>
   </main>
+  <script src="app.js" defer></script>
 </body>
 </html>
